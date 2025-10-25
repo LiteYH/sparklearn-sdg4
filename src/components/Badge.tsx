@@ -41,21 +41,32 @@ export const BadgeComponent = ({
   return (
     <div
       className={cn(
-        "relative flex items-center justify-center rounded-full border-4 transition-all duration-300",
+        "relative flex items-center justify-center rounded-full transition-all duration-300",
         sizeClasses[size],
         earned
-          ? "bg-gradient-to-br from-accent to-warning border-accent shadow-glow animate-pulse-glow"
-          : "bg-muted border-muted-foreground/20 opacity-50 grayscale",
+          ? "bg-gradient-to-br from-primary via-accent to-warning border-4 border-primary/30 shadow-lg shadow-primary/40 animate-pulse-glow"
+          : "bg-card border-4 border-border shadow-md",
         className
       )}
     >
+      {earned && (
+        <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 animate-pulse" />
+      )}
       <Icon 
         size={iconSizes[size]} 
         className={cn(
-          "transition-colors",
-          earned ? config.color : "text-muted-foreground"
+          "transition-all relative z-10",
+          earned 
+            ? "text-white drop-shadow-lg" 
+            : "text-muted-foreground/60"
         )}
+        strokeWidth={earned ? 2.5 : 2}
       />
+      {earned && (
+        <div className="absolute -top-1 -right-1 w-6 h-6 bg-success rounded-full border-2 border-white flex items-center justify-center">
+          <span className="text-white text-xs font-bold">✓</span>
+        </div>
+      )}
     </div>
   );
 };
