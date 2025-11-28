@@ -1,73 +1,171 @@
-# Welcome to your Lovable project
+# SparkLearn SDG4 - Quality Education Platform
 
-## Project info
+A full-stack educational platform supporting SDG Goal 4 (Quality Education), built with React + TypeScript frontend and FastAPI backend.
 
-**URL**: https://lovable.dev/projects/dca73caa-3a33-432b-b595-6a55aeb748ca
+## Project Structure
 
-## How can I edit this code?
+This project is organized into two main directories:
 
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/dca73caa-3a33-432b-b595-6a55aeb748ca) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```
+sparklearn-sdg4/
+├── backend/          # FastAPI Python backend
+│   ├── app/
+│   │   ├── api/      # API routes and endpoints
+│   │   ├── core/     # Configuration and utilities
+│   │   ├── models/   # Database models
+│   │   ├── schemas/  # Pydantic schemas
+│   │   ├── services/ # Business logic layer
+│   │   └── main.py   # Application entry point
+│   ├── tests/        # Backend tests
+│   └── requirements.txt
+│
+└── frontend/         # React TypeScript frontend
+    ├── src/
+    │   ├── components/
+    │   ├── pages/
+    │   ├── hooks/
+    │   └── lib/
+    ├── public/
+    └── package.json
 ```
 
-**Edit a file directly in GitHub**
+## Technology Stack
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### Backend
+- **Framework**: FastAPI (Python 3.10+)
+- **Data Validation**: Pydantic v2
+- **ASGI Server**: Uvicorn
+- **Testing**: pytest
+- **Architecture**: Clean architecture with separation of concerns
 
-**Use GitHub Codespaces**
+### Frontend
+- **Framework**: React 18 with TypeScript
+- **Build Tool**: Vite
+- **Styling**: Tailwind CSS
+- **UI Components**: shadcn/ui
+- **Routing**: React Router
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Getting Started
 
-## What technologies are used for this project?
+### Prerequisites
 
-This project is built with:
+- **Backend**: Python 3.10 or higher, pip
+- **Frontend**: Node.js 18+ or Bun runtime
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### Quick Start
 
-## How can I deploy this project?
+#### 1. Backend Setup
 
-Simply open [Lovable](https://lovable.dev/projects/dca73caa-3a33-432b-b595-6a55aeb748ca) and click on Share -> Publish.
+```bash
+# Navigate to backend directory
+cd backend
 
-## Can I connect a custom domain to my Lovable project?
+# Create virtual environment
+python -m venv .venv
 
-Yes, you can!
+# Activate virtual environment (Windows)
+.venv\Scripts\activate
+# or on Linux/Mac
+source .venv/bin/activate
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+# Install dependencies
+pip install -r requirements.txt
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+# Create .env file from example
+cp .env.example .env
+
+# Run the backend
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Backend will be available at:
+- API: http://localhost:8000
+- Interactive docs: http://localhost:8000/api/v1/docs
+
+#### 2. Frontend Setup
+
+```bash
+# Navigate to frontend directory
+cd frontend
+
+# Install dependencies
+npm install
+# or with bun
+bun install
+
+# Create .env file from example
+cp .env.example .env
+
+# Run the frontend
+npm run dev
+# or with bun
+bun dev
+```
+
+Frontend will be available at: http://localhost:5173
+
+## Development
+
+### Running Tests
+
+Backend tests:
+```bash
+cd backend
+pytest
+```
+
+### API Documentation
+
+Once the backend is running, visit:
+- Swagger UI: http://localhost:8000/api/v1/docs
+- ReDoc: http://localhost:8000/api/v1/redoc
+- OpenAPI JSON: http://localhost:8000/api/v1/openapi.json
+
+### Available API Endpoints
+
+- **Lessons**: `/api/v1/lessons/` - Lesson management
+- **Users**: `/api/v1/users/` - User management
+- **Quizzes**: `/api/v1/quizzes/` - Quiz and assessment
+- **Progress**: `/api/v1/progress/` - Learning progress tracking
+
+## Architecture Overview
+
+### Backend Architecture
+
+The backend follows FastAPI best practices with a clean, modular architecture:
+
+- **API Layer** (`app/api/`): HTTP request/response handling
+- **Schema Layer** (`app/schemas/`): Request/response validation with Pydantic
+- **Service Layer** (`app/services/`): Business logic and data processing
+- **Model Layer** (`app/models/`): Database models (placeholder for ORM)
+- **Core** (`app/core/`): Configuration, dependencies, and shared utilities
+
+### Frontend Architecture
+
+The frontend follows a component-based architecture:
+
+- **Pages**: Top-level route components
+- **Components**: Reusable UI components
+- **Hooks**: Custom React hooks for shared logic
+- **Lib**: Utility functions and helpers
+
+## Contributing
+
+1. Create a feature branch
+2. Make your changes
+3. Run tests
+4. Submit a pull request
+
+## Project Info
+
+**Original URL**: https://lovable.dev/projects/dca73caa-3a33-432b-b595-6a55aeb748ca
+
+## License
+
+[Add your license information here]
+
+---
+
+For detailed information about each part of the project:
+- See [backend/README.md](backend/README.md) for backend documentation
+- See [frontend/README.md](frontend/README.md) for frontend documentation
