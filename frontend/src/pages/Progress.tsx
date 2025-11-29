@@ -45,7 +45,7 @@ export default function Progress() {
           mouseInteraction={true}
           density={1.2}
           glowIntensity={0.5}
-          saturation={0.8}
+          saturation={0.0}
           hueShift={240}
           transparent={false}
         />
