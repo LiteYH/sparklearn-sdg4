@@ -58,20 +58,20 @@ export default function Chat() {
   };
 
   return (
-    <div className="min-h-screen gradient-subtle flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
-      <header className="border-b bg-card/50 backdrop-blur-sm">
+      <header className="border-b bg-card">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard")}>
               <ArrowLeft size={20} />
             </Button>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center">
-                <Bot size={20} className="text-primary-foreground" />
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20">
+                <Bot size={20} className="text-primary" />
               </div>
               <div>
-                <h1 className="text-xl font-bold">AI Tutor</h1>
+                <h1 className="text-lg font-bold text-foreground">AI Tutor</h1>
                 <p className="text-sm text-muted-foreground">Always here to help</p>
               </div>
             </div>
@@ -90,19 +90,19 @@ export default function Chat() {
               }`}
             >
               <div
-                className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
+                className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
                   message.sender === "user"
-                    ? "bg-primary text-primary-foreground"
-                    : "gradient-primary text-primary-foreground"
+                    ? "bg-primary/10 text-primary border border-primary/20"
+                    : "bg-accent/10 text-accent border border-accent/20"
                 }`}
               >
                 {message.sender === "user" ? <User size={20} /> : <Bot size={20} />}
               </div>
 
               <Card
-                className={`max-w-[80%] p-4 ${
+                className={`max-w-[80%] p-4 border ${
                   message.sender === "user"
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-primary text-primary-foreground border-primary"
                     : "bg-card"
                 }`}
               >
@@ -126,7 +126,7 @@ export default function Chat() {
       </ScrollArea>
 
       {/* Input */}
-      <div className="border-t bg-card/50 backdrop-blur-sm">
+      <div className="border-t bg-card">
         <div className="container mx-auto px-4 py-4">
           <div className="max-w-4xl mx-auto flex gap-2">
             <Input
@@ -134,16 +134,16 @@ export default function Chat() {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyPress={handleKeyPress}
-              className="flex-1 h-12"
+              className="flex-1 h-11"
             />
             <Button
-              variant="gradient"
+              variant="default"
               size="icon"
-              className="h-12 w-12"
+              className="h-11 w-11"
               onClick={handleSend}
               disabled={!inputValue.trim()}
             >
-              <Send size={20} />
+              <Send size={18} />
             </Button>
           </div>
         </div>

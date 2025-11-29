@@ -1,0 +1,47 @@
+.text-cursor-container {
+  width: 100vw;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.text-cursor-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.text-cursor-item {
+  position: absolute;
+  user-select: none;
+  white-space: nowrap;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #8b5cf6;
+  text-shadow: 0 0 10px rgba(139, 92, 246, 0.3);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .text-cursor-item {
+    color: #a78bfa;
+    text-shadow: 0 0 15px rgba(167, 139, 250, 0.5);
+  }
+}
+
+/* Animation for educational theme */
+.text-cursor-item {
+  background: linear-gradient(45deg, #8b5cf6, #06b6d4);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 8px rgba(139, 92, 246, 0.4));
+}

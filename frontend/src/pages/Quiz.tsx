@@ -62,9 +62,9 @@ export default function Quiz() {
   };
 
   return (
-    <div className="min-h-screen gradient-subtle">
+    <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-10">
+      <header className="border-b bg-card sticky top-0 z-10">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" onClick={() => navigate(`/lesson/${id}`)}>
@@ -72,43 +72,43 @@ export default function Quiz() {
             </Button>
             <div className="flex-1">
               <div className="flex items-center justify-between mb-2">
-                <h1 className="text-xl font-bold">Practice Quiz</h1>
-                <span className="text-sm text-muted-foreground">
+                <h1 className="text-lg font-bold text-foreground">Practice Quiz</h1>
+                <span className="text-sm text-muted-foreground font-medium">
                   Question {currentQuestion + 1} / {questions.length}
                 </span>
               </div>
-              <Progress value={progress} className="h-2" />
+              <Progress value={progress} className="h-1.5" />
             </div>
           </div>
         </div>
       </header>
 
       <main className="container mx-auto px-4 py-8">
-        <Card className="max-w-3xl mx-auto p-8 md:p-12 shadow-xl">
+        <Card className="max-w-3xl mx-auto p-8 md:p-12 border">
           <div className="space-y-8">
-            <div className="space-y-6 animate-slide-in">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-semibold">
+            <div className="space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-primary/5 text-primary text-sm font-medium border border-primary/10">
                 Question {currentQuestion + 1}
               </div>
               
-              <h2 className="text-2xl md:text-3xl font-bold leading-tight">
+              <h2 className="text-2xl md:text-3xl font-bold leading-tight text-foreground">
                 {currentQ.question}
               </h2>
 
               <RadioGroup
                 value={selectedAnswers[currentQuestion] || ""}
                 onValueChange={handleAnswer}
-                className="space-y-4 pt-4"
+                className="space-y-3 pt-4"
               >
                 {currentQ.options.map((option, index) => (
                   <div
                     key={index}
-                    className="flex items-center space-x-3 rounded-lg border-2 p-4 cursor-pointer transition-all hover:border-primary hover:bg-primary/5"
+                    className="flex items-center space-x-3 rounded-lg border-2 p-4 cursor-pointer transition-all hover:border-primary/50 hover:bg-muted/50"
                   >
                     <RadioGroupItem value={option} id={`option-${index}`} />
                     <Label
                       htmlFor={`option-${index}`}
-                      className="flex-1 cursor-pointer text-base font-medium"
+                      className="flex-1 cursor-pointer text-base"
                     >
                       {option}
                     </Label>
@@ -128,7 +128,7 @@ export default function Quiz() {
               </Button>
 
               <Button
-                variant={currentQuestion === questions.length - 1 ? "gradient" : "default"}
+                variant="default"
                 size="lg"
                 onClick={handleNext}
                 disabled={!selectedAnswers[currentQuestion]}

@@ -4,11 +4,13 @@ import { Card } from "@/components/ui/card";
 import { LessonCard } from "@/components/LessonCard";
 import { BadgeComponent } from "@/components/Badge";
 import { ProgressBar } from "@/components/ProgressBar";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { BookOpen, Trophy, Flame, MessageCircle, BarChart3 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const { lang } = useParams<{ lang?: "en" | "ms" | "zh" }>();
   const [streak] = useState(7);
   const [totalPoints] = useState(450);
 
@@ -50,24 +52,25 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="min-h-screen gradient-subtle">
+    <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-10">
+      <header className="border-b bg-card sticky top-0 z-10">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center">
-                <BookOpen size={20} className="text-primary-foreground" />
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20">
+                <BookOpen size={20} className="text-primary" />
               </div>
-              <h1 className="text-xl font-bold">Study App</h1>
+              <h1 className="text-xl font-bold text-foreground">SparkLearn</h1>
             </div>
-            <div className="flex items-center gap-4">
-              <Button variant="ghost" size="icon" onClick={() => navigate("/chat")}>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="icon" onClick={() => navigate(lang ? `/${lang}/chat` : "/chat")}>
                 <MessageCircle size={20} />
               </Button>
-              <Button variant="ghost" size="icon" onClick={() => navigate("/progress")}>
+              <Button variant="ghost" size="icon" onClick={() => navigate(lang ? `/${lang}/progress` : "/progress")}>
                 <BarChart3 size={20} />
               </Button>
+              <LanguageSwitcher />
             </div>
           </div>
         </div>
@@ -76,52 +79,58 @@ export default function Dashboard() {
       <main className="container mx-auto px-4 py-8 space-y-8">
         {/* Stats Overview */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="p-6 gradient-primary text-primary-foreground">
+          <Card className="p-6 border">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm opacity-90 mb-1">Total Points</p>
-                <p className="text-3xl font-bold">{totalPoints}</p>
+                <p className="text-sm text-muted-foreground mb-1">Total Points</p>
+                <p className="text-3xl font-bold text-foreground">{totalPoints}</p>
               </div>
-              <Trophy size={40} className="opacity-80" />
+              <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Trophy size={24} className="text-primary" />
+              </div>
             </div>
           </Card>
           
-          <Card className="p-6 gradient-accent text-accent-foreground">
+          <Card className="p-6 border">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm opacity-90 mb-1">Day Streak</p>
-                <p className="text-3xl font-bold">{streak} days</p>
+                <p className="text-sm text-muted-foreground mb-1">Day Streak</p>
+                <p className="text-3xl font-bold text-foreground">{streak} days</p>
               </div>
-              <Flame size={40} className="opacity-80" />
+              <div className="w-12 h-12 rounded-lg bg-warning/10 flex items-center justify-center">
+                <Flame size={24} className="text-warning" />
+              </div>
             </div>
           </Card>
 
-          <Card className="p-6 gradient-success text-success-foreground">
+          <Card className="p-6 border">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm opacity-90 mb-1">Lessons Completed</p>
-                <p className="text-3xl font-bold">12</p>
+                <p className="text-sm text-muted-foreground mb-1">Lessons Completed</p>
+                <p className="text-3xl font-bold text-foreground">12</p>
               </div>
-              <BookOpen size={40} className="opacity-80" />
+              <div className="w-12 h-12 rounded-lg bg-success/10 flex items-center justify-center">
+                <BookOpen size={24} className="text-success" />
+              </div>
             </div>
           </Card>
         </div>
 
         {/* Overall Progress */}
-        <Card className="p-6 space-y-4">
+        <Card className="p-6 space-y-4 border">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold">Your Learning Journey</h2>
-            <span className="text-sm text-muted-foreground">Level 3</span>
+            <h2 className="text-xl font-bold text-foreground">Your Learning Journey</h2>
+            <span className="text-sm text-muted-foreground font-medium">Level 3</span>
           </div>
           <ProgressBar value={450} max={1000} variant="primary" />
-          <p className="text-sm text-muted-foreground text-center">
-            550 more points to reach Level 4!
+          <p className="text-sm text-muted-foreground">
+            550 more points to reach Level 4
           </p>
         </Card>
 
         {/* Badges */}
-        <Card className="p-6 space-y-4">
-          <h2 className="text-2xl font-bold">Your Achievements</h2>
+        <Card className="p-6 space-y-4 border">
+          <h2 className="text-xl font-bold text-foreground">Your Achievements</h2>
           <div className="grid grid-cols-3 md:grid-cols-6 gap-4 place-items-center">
             {badges.map((badge, index) => (
               <BadgeComponent
@@ -137,7 +146,7 @@ export default function Dashboard() {
         {/* Lessons */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold">Continue Learning</h2>
+            <h2 className="text-xl font-bold text-foreground">Continue Learning</h2>
             <Button variant="ghost">View All</Button>
           </div>
           
@@ -146,7 +155,7 @@ export default function Dashboard() {
               <LessonCard
                 key={lesson.id}
                 {...lesson}
-                onClick={() => navigate(`/lesson/${lesson.id}`)}
+                onClick={() => navigate(lang ? `/${lang}/lesson/${lesson.id}` : `/lesson/${lesson.id}`)}
               />
             ))}
           </div>
@@ -154,25 +163,25 @@ export default function Dashboard() {
 
         {/* Quick Actions */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Card className="p-6 hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate("/chat")}>
+          <Card className="p-6 hover:shadow-md transition-shadow cursor-pointer border" onClick={() => navigate(lang ? `/${lang}/chat` : "/chat")}>
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                <MessageCircle size={24} className="text-primary" />
+              <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+                <MessageCircle size={22} className="text-primary" />
               </div>
               <div>
-                <h3 className="font-semibold">Chat with AI Tutor</h3>
+                <h3 className="font-semibold text-foreground">Chat with AI Tutor</h3>
                 <p className="text-sm text-muted-foreground">Get help with any question</p>
               </div>
             </div>
           </Card>
 
-          <Card className="p-6 hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate("/progress")}>
+          <Card className="p-6 hover:shadow-md transition-shadow cursor-pointer border" onClick={() => navigate(lang ? `/${lang}/progress` : "/progress")}>
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center">
-                <BarChart3 size={24} className="text-success" />
+              <div className="w-12 h-12 rounded-lg bg-success/10 flex items-center justify-center">
+                <BarChart3 size={22} className="text-success" />
               </div>
               <div>
-                <h3 className="font-semibold">View Progress</h3>
+                <h3 className="font-semibold text-foreground">View Progress</h3>
                 <p className="text-sm text-muted-foreground">Track your learning journey</p>
               </div>
             </div>
