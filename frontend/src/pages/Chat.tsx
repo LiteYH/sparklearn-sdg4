@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ArrowLeft, Send, Bot, User } from "lucide-react";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import Galaxy from "@/components/Galaxy";
 
 interface Message {
   id: number;
@@ -58,93 +58,117 @@ export default function Chat() {
   };
 
   return (
-    <div className="min-h-screen gradient-subtle flex flex-col">
-      {/* Header */}
-      <header className="border-b bg-card/50 backdrop-blur-sm">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard")}>
-              <ArrowLeft size={20} />
-            </Button>
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center">
-                <Bot size={20} className="text-primary-foreground" />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold">AI Tutor</h1>
-                <p className="text-sm text-muted-foreground">Always here to help</p>
+    <div className="min-h-screen bg-black text-white relative overflow-hidden flex flex-col">
+      {/* Galaxy Background */}
+      <div className="fixed inset-0 z-0">
+        <Galaxy 
+          mouseRepulsion={true}
+          mouseInteraction={true}
+          density={1.2}
+          glowIntensity={0.5}
+          saturation={0.8}
+          hueShift={240}
+          transparent={false}
+        />
+      </div>
+
+      {/* Content Overlay */}
+      <div className="relative z-10 flex flex-col min-h-screen">
+        {/* Header */}
+        <header className="border-b border-white/10 bg-black/30 backdrop-blur-md">
+          <div className="container mx-auto px-4 py-4">
+            <div className="flex items-center gap-4">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                onClick={() => navigate("/dashboard")}
+                className="hover:bg-white/10 text-white"
+              >
+                <ArrowLeft size={20} />
+              </Button>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                  <Bot size={20} className="text-white" />
+                </div>
+                <div>
+                  <h1 className="text-xl font-bold text-white">AI Tutor</h1>
+                  <p className="text-sm text-gray-400">Always here to help</p>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Messages */}
-      <ScrollArea className="flex-1 container mx-auto px-4 py-6">
-        <div className="max-w-4xl mx-auto space-y-4">
-          {messages.map((message) => (
-            <div
-              key={message.id}
-              className={`flex gap-3 ${
-                message.sender === "user" ? "flex-row-reverse" : "flex-row"
-              }`}
-            >
+        {/* Messages */}
+        <div className="flex-1 container mx-auto px-4 py-6 overflow-y-auto">
+          <div className="max-w-4xl mx-auto space-y-4">
+            {messages.map((message) => (
               <div
-                className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
-                  message.sender === "user"
-                    ? "bg-primary text-primary-foreground"
-                    : "gradient-primary text-primary-foreground"
+                key={message.id}
+                className={`flex gap-3 ${
+                  message.sender === "user" ? "flex-row-reverse" : "flex-row"
                 }`}
               >
-                {message.sender === "user" ? <User size={20} /> : <Bot size={20} />}
-              </div>
-
-              <Card
-                className={`max-w-[80%] p-4 ${
-                  message.sender === "user"
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-card"
-                }`}
-              >
-                <p className="text-sm leading-relaxed">{message.text}</p>
-                <p
-                  className={`text-xs mt-2 ${
+                <div
+                  className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
                     message.sender === "user"
-                      ? "text-primary-foreground/70"
-                      : "text-muted-foreground"
+                      ? "bg-gradient-to-br from-purple-600 to-pink-600"
+                      : "bg-gradient-to-br from-purple-500 to-pink-500"
                   }`}
                 >
-                  {message.timestamp.toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </p>
-              </Card>
-            </div>
-          ))}
-        </div>
-      </ScrollArea>
+                  {message.sender === "user" ? (
+                    <User size={20} className="text-white" />
+                  ) : (
+                    <Bot size={20} className="text-white" />
+                  )}
+                </div>
 
-      {/* Input */}
-      <div className="border-t bg-card/50 backdrop-blur-sm">
-        <div className="container mx-auto px-4 py-4">
-          <div className="max-w-4xl mx-auto flex gap-2">
-            <Input
-              placeholder="Ask me anything about your lessons..."
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyPress={handleKeyPress}
-              className="flex-1 h-12"
-            />
-            <Button
-              variant="gradient"
-              size="icon"
-              className="h-12 w-12"
-              onClick={handleSend}
-              disabled={!inputValue.trim()}
-            >
-              <Send size={20} />
-            </Button>
+                <Card
+                  className={`max-w-[80%] p-4 ${
+                    message.sender === "user"
+                      ? "bg-gradient-to-br from-purple-600 to-pink-600 text-white border-purple-500/30"
+                      : "bg-gray-900/60 backdrop-blur-md border-gray-700/50 text-white"
+                  }`}
+                >
+                  <p className="text-sm leading-relaxed">{message.text}</p>
+                  <p
+                    className={`text-xs mt-2 ${
+                      message.sender === "user"
+                        ? "text-white/70"
+                        : "text-gray-400"
+                    }`}
+                  >
+                    {message.timestamp.toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </p>
+                </Card>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Input */}
+        <div className="border-t border-white/10 bg-black/30 backdrop-blur-md">
+          <div className="container mx-auto px-4 py-4">
+            <div className="max-w-4xl mx-auto flex gap-2">
+              <Input
+                placeholder="Ask me anything about your lessons..."
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyPress={handleKeyPress}
+                className="flex-1 h-12 bg-gray-900/60 border-gray-700/50 text-white placeholder:text-gray-400 focus:border-purple-500/50"
+              />
+              <Button
+                size="icon"
+                className="h-12 w-12 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
+                onClick={handleSend}
+                disabled={!inputValue.trim()}
+              >
+                <Send size={20} />
+              </Button>
+            </div>
           </div>
         </div>
       </div>

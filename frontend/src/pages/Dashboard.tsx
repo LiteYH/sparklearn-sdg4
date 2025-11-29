@@ -4,13 +4,16 @@ import { Card } from "@/components/ui/card";
 import { LessonCard } from "@/components/LessonCard";
 import { BadgeComponent } from "@/components/Badge";
 import { ProgressBar } from "@/components/ProgressBar";
-import { BookOpen, Trophy, Flame, MessageCircle, BarChart3 } from "lucide-react";
+import Galaxy from "@/components/Galaxy";
+import BubbleMenu from "@/components/BubbleMenu";
+import { BookOpen, Trophy, Flame, MessageCircle, BarChart3, GraduationCap } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const [streak] = useState(7);
   const [totalPoints] = useState(450);
+  const [showBubbleMenu, setShowBubbleMenu] = useState(false);
 
   const lessons = [
     {
@@ -38,6 +41,30 @@ export default function Dashboard() {
       duration: "40 min",
       difficulty: "intermediate" as const,
     },
+    {
+      id: 4,
+      title: "Geometry Fundamentals",
+      description: "Understand shapes, angles, and spatial reasoning",
+      progress: 60,
+      duration: "50 min",
+      difficulty: "beginner" as const,
+    },
+    {
+      id: 5,
+      title: "Introduction to Statistics",
+      description: "Learn data analysis, probability, and statistical concepts",
+      progress: 30,
+      duration: "55 min",
+      difficulty: "intermediate" as const,
+    },
+    {
+      id: 6,
+      title: "Calculus Basics",
+      description: "Master derivatives, integrals, and limits",
+      progress: 0,
+      duration: "60 min",
+      difficulty: "advanced" as const,
+    },
   ];
 
   const badges = [
@@ -50,135 +77,225 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="min-h-screen gradient-subtle">
-      {/* Header */}
-      <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-10">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center">
-                <BookOpen size={20} className="text-primary-foreground" />
-              </div>
-              <h1 className="text-xl font-bold">Study App</h1>
-            </div>
-            <div className="flex items-center gap-4">
-              <Button variant="ghost" size="icon" onClick={() => navigate("/chat")}>
-                <MessageCircle size={20} />
-              </Button>
-              <Button variant="ghost" size="icon" onClick={() => navigate("/progress")}>
-                <BarChart3 size={20} />
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-black text-white relative overflow-hidden">
+      {/* Galaxy Background */}
+      <div className="fixed inset-0 z-0">
+        <Galaxy 
+          mouseRepulsion={true}
+          mouseInteraction={true}
+          density={1.2}
+          glowIntensity={0.5}
+          saturation={0.8}
+          hueShift={240}
+          transparent={false}
+        />
+      </div>
 
-      <main className="container mx-auto px-4 py-8 space-y-8">
-        {/* Stats Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="p-6 gradient-primary text-primary-foreground">
+      {/* Content Overlay */}
+      <div className="relative z-10">
+        {/* Header */}
+        <header className="border-b border-white/10 bg-black/30 backdrop-blur-md sticky top-0 z-20">
+          <div className="container mx-auto px-4 py-4">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm opacity-90 mb-1">Total Points</p>
-                <p className="text-3xl font-bold">{totalPoints}</p>
+              <div className="flex items-center gap-2">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                  <BookOpen size={20} className="text-white" />
+                </div>
+                <h1 className="text-xl font-bold text-white">Study App</h1>
               </div>
-              <Trophy size={40} className="opacity-80" />
+              <div className="flex items-center gap-4">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={() => navigate("/chat")}
+                  className="hover:bg-white/10 text-white"
+                >
+                  <MessageCircle size={20} />
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={() => navigate("/progress")}
+                  className="hover:bg-white/10 text-white"
+                >
+                  <BarChart3 size={20} />
+                </Button>
+              </div>
             </div>
-          </Card>
-          
-          <Card className="p-6 gradient-accent text-accent-foreground">
+          </div>
+        </header>
+
+        <main className="container mx-auto px-4 py-8 space-y-8">
+          {/* Stats Overview */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Card className="p-6 bg-gradient-to-br from-purple-900/40 to-pink-900/40 backdrop-blur-md border border-purple-500/30 text-white hover:scale-105 transition-transform">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm opacity-90 mb-1">Total Points</p>
+                  <p className="text-3xl font-bold">{totalPoints}</p>
+                </div>
+                <Trophy size={40} className="opacity-80" />
+              </div>
+            </Card>
+            
+            <Card className="p-6 bg-gradient-to-br from-orange-900/40 to-red-900/40 backdrop-blur-md border border-orange-500/30 text-white hover:scale-105 transition-transform">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm opacity-90 mb-1">Day Streak</p>
+                  <p className="text-3xl font-bold">{streak} days</p>
+                </div>
+                <Flame size={40} className="opacity-80" />
+              </div>
+            </Card>
+
+            <Card className="p-6 bg-gradient-to-br from-green-900/40 to-emerald-900/40 backdrop-blur-md border border-green-500/30 text-white hover:scale-105 transition-transform">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm opacity-90 mb-1">Lessons Completed</p>
+                  <p className="text-3xl font-bold">12</p>
+                </div>
+                <BookOpen size={40} className="opacity-80" />
+              </div>
+            </Card>
+          </div>
+
+          {/* Overall Progress */}
+          <Card className="p-6 space-y-4 bg-white/5 backdrop-blur-md border border-white/10">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm opacity-90 mb-1">Day Streak</p>
-                <p className="text-3xl font-bold">{streak} days</p>
-              </div>
-              <Flame size={40} className="opacity-80" />
+              <h2 className="text-2xl font-bold text-white">Your Learning Journey</h2>
+              <span className="text-sm text-gray-300">Level 3</span>
+            </div>
+            <ProgressBar value={450} max={1000} variant="primary" />
+            <p className="text-sm text-gray-300 text-center">
+              550 more points to reach Level 4!
+            </p>
+          </Card>
+
+          {/* Badges */}
+          <Card className="p-6 space-y-4 bg-white/5 backdrop-blur-md border border-white/10">
+            <h2 className="text-2xl font-bold text-white">Your Achievements</h2>
+            <div className="grid grid-cols-3 md:grid-cols-6 gap-4 place-items-center">
+              {badges.map((badge, index) => (
+                <BadgeComponent
+                  key={index}
+                  type={badge.type}
+                  earned={badge.earned}
+                  size="lg"
+                />
+              ))}
             </div>
           </Card>
 
-          <Card className="p-6 gradient-success text-success-foreground">
+          {/* Lessons */}
+          <div className="space-y-4 relative">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm opacity-90 mb-1">Lessons Completed</p>
-                <p className="text-3xl font-bold">12</p>
-              </div>
-              <BookOpen size={40} className="opacity-80" />
+              <h2 className="text-2xl font-bold text-white">Continue Learning</h2>
             </div>
-          </Card>
-        </div>
+            
+            {!showBubbleMenu ? (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {lessons.slice(0, 3).map((lesson) => (
+                    <LessonCard
+                      key={lesson.id}
+                      {...lesson}
+                      onClick={() => navigate(`/lesson/${lesson.id}`)}
+                    />
+                  ))}
+                </div>
 
-        {/* Overall Progress */}
-        <Card className="p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold">Your Learning Journey</h2>
-            <span className="text-sm text-muted-foreground">Level 3</span>
+                {/* View All Courses Button */}
+                <div className="flex justify-center pt-4">
+                  <Button 
+                    onClick={() => setShowBubbleMenu(true)}
+                    className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold px-8 py-6 text-lg"
+                    size="lg"
+                  >
+                    <GraduationCap size={20} className="mr-2" />
+                    View All Courses
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                {/* Bubble Menu Inline */}
+                <div className="relative w-full" style={{ minHeight: '800px' }}>
+                  <BubbleMenu
+                    menuAriaLabel="View courses menu"
+                    menuBg="transparent"
+                    menuContentColor="#ffffff"
+                    useFixedPosition={false}
+                    startOpen={true}
+                    hideControls={true}
+                    items={lessons.map((lesson, idx) => ({
+                      label: lesson.title,
+                      ariaLabel: lesson.title,
+                      description: lesson.description,
+                      duration: lesson.duration,
+                      difficulty: lesson.difficulty,
+                      progress: lesson.progress,
+                      recommended: lesson.recommended,
+                      rotation: idx % 2 === 0 ? -2 : 2,
+                      hoverStyles: {
+                        bgColor: '#374151',
+                        textColor: '#ffffff'
+                      },
+                      onClick: () => navigate(`/lesson/${lesson.id}`)
+                    }))}
+                    animationEase="back.out(1.7)"
+                    animationDuration={0.6}
+                    staggerDelay={0.15}
+                  />
+                </div>
+
+                {/* Hide Courses Button */}
+                <div className="flex justify-center pt-4">
+                  <Button 
+                    onClick={() => setShowBubbleMenu(false)}
+                    className="bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-semibold px-8 py-6 text-lg"
+                    size="lg"
+                  >
+                    Hide Courses
+                  </Button>
+                </div>
+              </>
+            )}
           </div>
-          <ProgressBar value={450} max={1000} variant="primary" />
-          <p className="text-sm text-muted-foreground text-center">
-            550 more points to reach Level 4!
-          </p>
-        </Card>
 
-        {/* Badges */}
-        <Card className="p-6 space-y-4">
-          <h2 className="text-2xl font-bold">Your Achievements</h2>
-          <div className="grid grid-cols-3 md:grid-cols-6 gap-4 place-items-center">
-            {badges.map((badge, index) => (
-              <BadgeComponent
-                key={index}
-                type={badge.type}
-                earned={badge.earned}
-                size="lg"
-              />
-            ))}
+          {/* Quick Actions */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Card 
+              className="p-6 bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all cursor-pointer" 
+              onClick={() => navigate("/chat")}
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center">
+                  <MessageCircle size={24} className="text-purple-400" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-white">Chat with AI Tutor</h3>
+                  <p className="text-sm text-gray-300">Get help with any question</p>
+                </div>
+              </div>
+            </Card>
+
+            <Card 
+              className="p-6 bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all cursor-pointer" 
+              onClick={() => navigate("/progress")}
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
+                  <BarChart3 size={24} className="text-green-400" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-white">View Progress</h3>
+                  <p className="text-sm text-gray-300">Track your learning journey</p>
+                </div>
+              </div>
+            </Card>
           </div>
-        </Card>
-
-        {/* Lessons */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold">Continue Learning</h2>
-            <Button variant="ghost">View All</Button>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {lessons.map((lesson) => (
-              <LessonCard
-                key={lesson.id}
-                {...lesson}
-                onClick={() => navigate(`/lesson/${lesson.id}`)}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Quick Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Card className="p-6 hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate("/chat")}>
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                <MessageCircle size={24} className="text-primary" />
-              </div>
-              <div>
-                <h3 className="font-semibold">Chat with AI Tutor</h3>
-                <p className="text-sm text-muted-foreground">Get help with any question</p>
-              </div>
-            </div>
-          </Card>
-
-          <Card className="p-6 hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate("/progress")}>
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center">
-                <BarChart3 size={24} className="text-success" />
-              </div>
-              <div>
-                <h3 className="font-semibold">View Progress</h3>
-                <p className="text-sm text-muted-foreground">Track your learning journey</p>
-              </div>
-            </div>
-          </Card>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

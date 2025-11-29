@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CheckCircle2, XCircle, Trophy, ArrowRight } from "lucide-react";
+import Galaxy from "@/components/Galaxy";
 
 export default function Feedback() {
   const navigate = useNavigate();
@@ -16,56 +17,70 @@ export default function Feedback() {
   const passed = percentage >= 70;
 
   return (
-    <div className="min-h-screen gradient-subtle flex items-center justify-center p-4">
-      <Card className="max-w-2xl w-full p-8 md:p-12 shadow-xl space-y-8">
+    <div className="min-h-screen bg-black text-white relative overflow-hidden flex items-center justify-center p-4">
+      {/* Galaxy Background */}
+      <div className="fixed inset-0 z-0">
+        <Galaxy 
+          mouseRepulsion={true}
+          mouseInteraction={true}
+          density={1.2}
+          glowIntensity={0.5}
+          saturation={0.8}
+          hueShift={240}
+          transparent={false}
+        />
+      </div>
+
+      {/* Content */}
+      <Card className="relative z-10 max-w-2xl w-full p-8 md:p-12 shadow-xl space-y-8 bg-white/5 backdrop-blur-md border border-white/10">
         {/* Results Header */}
         <div className="text-center space-y-4">
           <div
             className={`inline-flex items-center justify-center w-24 h-24 rounded-full ${
-              passed ? "gradient-success" : "bg-warning"
-            } shadow-glow`}
+              passed ? "bg-gradient-to-br from-green-500 to-emerald-500" : "bg-gradient-to-br from-orange-500 to-yellow-500"
+            } shadow-lg shadow-${passed ? "green" : "orange"}-500/50`}
           >
             <Trophy size={48} className="text-white" />
           </div>
           
           <div>
-            <h1 className="text-3xl md:text-4xl font-bold mb-2">
+            <h1 className="text-3xl md:text-4xl font-bold mb-2 text-white">
               {passed ? "Great Job!" : "Keep Practicing!"}
             </h1>
-            <p className="text-lg text-muted-foreground">
+            <p className="text-lg text-gray-300">
               You scored {correctAnswers} out of {totalQuestions}
             </p>
           </div>
 
-          <div className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-primary/10 text-primary text-4xl font-bold">
+          <div className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-purple-600/20 text-purple-300 text-4xl font-bold border border-purple-500/30">
             {percentage}%
           </div>
         </div>
 
         {/* Question Review */}
         <div className="space-y-4">
-          <h2 className="text-xl font-bold">Review Your Answers</h2>
+          <h2 className="text-xl font-bold text-white">Review Your Answers</h2>
           
           {questions.map((q: any, index: number) => {
             const userAnswer = answers[index];
             const isCorrect = userAnswer === q.correct;
 
             return (
-              <Card key={q.id} className="p-4 space-y-3">
+              <Card key={q.id} className="p-4 space-y-3 bg-gray-900/40 backdrop-blur-md border border-gray-700/50">
                 <div className="flex items-start gap-3">
                   {isCorrect ? (
-                    <CheckCircle2 size={24} className="text-success flex-shrink-0 mt-1" />
+                    <CheckCircle2 size={24} className="text-green-400 flex-shrink-0 mt-1" />
                   ) : (
-                    <XCircle size={24} className="text-destructive flex-shrink-0 mt-1" />
+                    <XCircle size={24} className="text-red-400 flex-shrink-0 mt-1" />
                   )}
                   <div className="flex-1 space-y-2">
-                    <p className="font-semibold">{q.question}</p>
+                    <p className="font-semibold text-white">{q.question}</p>
                     <div className="text-sm space-y-1">
-                      <p className={isCorrect ? "text-success" : "text-destructive"}>
+                      <p className={isCorrect ? "text-green-400" : "text-red-400"}>
                         Your answer: {userAnswer || "No answer"}
                       </p>
                       {!isCorrect && (
-                        <p className="text-success">Correct answer: {q.correct}</p>
+                        <p className="text-green-400">Correct answer: {q.correct}</p>
                       )}
                     </div>
                   </div>
@@ -77,7 +92,7 @@ export default function Feedback() {
 
         {/* Points Earned */}
         {passed && (
-          <Card className="p-6 gradient-accent text-accent-foreground text-center">
+          <Card className="p-6 bg-gradient-to-r from-orange-500 to-yellow-500 text-white text-center border-none">
             <p className="text-sm opacity-90 mb-1">Points Earned</p>
             <p className="text-3xl font-bold">+{correctAnswers * 10} points</p>
           </Card>
@@ -88,15 +103,14 @@ export default function Feedback() {
           <Button
             variant="outline"
             size="lg"
-            className="flex-1"
+            className="flex-1 border-gray-600 bg-gray-800/50 text-white hover:bg-gray-700/80 hover:border-gray-500"
             onClick={() => navigate("/dashboard")}
           >
             Back to Dashboard
           </Button>
           <Button
-            variant="gradient"
             size="lg"
-            className="flex-1"
+            className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
             onClick={() => navigate("/dashboard")}
           >
             Continue Learning

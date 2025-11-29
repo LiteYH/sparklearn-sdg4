@@ -116,6 +116,47 @@ All colors MUST be HSL.
     font-feature-settings: 'rlig' 1, 'calt' 1;
   }
 
+  /* Only apply dark theme fixes to pages with dark backgrounds (not onboarding) */
+  /* Target only dark pages by looking for specific classes or Galaxy background */
+  .dark-page,
+  [class*="bg-black"] {
+    background-color: #000000 !important;
+  }
+
+  /* Aggressive dark theme for dark pages only - prevent white flashing in chat/quiz */
+  .dark-page input,
+  .dark-page textarea,
+  .dark-page select,
+  [class*="bg-black"] input,
+  [class*="bg-black"] textarea,
+  [class*="bg-black"] select,
+  .dark-page input:focus,
+  .dark-page textarea:focus,
+  [class*="bg-black"] input:focus,
+  [class*="bg-black"] textarea:focus,
+  .dark-page input:active,
+  .dark-page textarea:active,
+  [class*="bg-black"] input:active,
+  [class*="bg-black"] textarea:active {
+    background-color: rgba(31, 41, 55, 0.8) !important;
+    color: white !important;
+    border-color: rgba(75, 85, 99, 0.5) !important;
+    transition: background-color 0ms !important;
+  }
+
+  .dark-page input::placeholder,
+  .dark-page textarea::placeholder,
+  [class*="bg-black"] input::placeholder,
+  [class*="bg-black"] textarea::placeholder {
+    color: rgba(156, 163, 175, 1) !important;
+  }
+
+  /* Force buttons in dark pages to maintain dark background */
+  .dark-page button:not([class*="gradient"]),
+  [class*="bg-black"] button:not([class*="gradient"]) {
+    background-color: rgba(31, 41, 39, 0.8) !important;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     @apply font-bold;
   }
