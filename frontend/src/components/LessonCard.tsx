@@ -75,12 +75,7 @@ export const LessonCard = ({
         )}
 
         <Button 
-          className={cn(
-            "w-full font-semibold",
-            recommended 
-              ? "bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white" 
-              : "bg-purple-600 hover:bg-purple-700 text-white"
-          )}
+          className="w-full font-semibold bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
           size="lg"
         >
           {progress > 0 ? "Continue" : "Start"} Lesson
