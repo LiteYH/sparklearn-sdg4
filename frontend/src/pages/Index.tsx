@@ -1,82 +1,166 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import SpotlightCard from "@/components/SpotlightCard";
 import heroImage from "@/assets/hero-learning.jpg";
-import { BookOpen, Trophy, Users, Sparkles, ArrowRight } from "lucide-react";
+import { BookOpen, Trophy, Users, ArrowRight } from "lucide-react";
+import { SupportedLanguage, isValidLanguage } from "@/utils/language";
+
+const translations = {
+  en: {
+    welcome: "Welcome to Study App",
+    selectLanguage: "Choose your preferred language to get started",
+    sdgBadge: "SDG 4: Quality Education",
+    heroTitle: "Master Your Studies with",
+    heroHighlight: " Intelligent Learning",
+    heroDescription: "A comprehensive platform designed for secondary school students. Experience adaptive learning with AI assistance, track your progress, and achieve academic excellence.",
+    getStarted: "Get Started",
+    learnMore: "Learn More",
+    students: "Students",
+    lessons: "Lessons",
+    successRate: "Success Rate",
+    whyChoose: "Why Choose SparkLearn?",
+    whyChooseDesc: "Designed specifically for secondary school students with features that enhance learning effectiveness",
+    adaptiveLearning: "Adaptive Learning",
+    adaptiveLearningDesc: "AI-powered lessons that adjust to your learning style and pace, ensuring mastery of each concept before progressing.",
+    trackProgress: "Track Progress",
+    trackProgressDesc: "Monitor your learning journey with detailed analytics, achievements, and performance metrics to stay motivated.",
+    aiTutor: "AI Tutor Support",
+    aiTutorDesc: "Get instant assistance 24/7 with our intelligent tutor. Ask questions and receive detailed explanations anytime.",
+    readyToExcel: "Ready to Excel in Your Studies?",
+    joinStudents: "Join thousands of students achieving their academic goals with SparkLearn",
+    startLearning: "Start Learning Today"
+  },
+  ms: {
+    welcome: "Selamat Datang ke Aplikasi Belajar",
+    selectLanguage: "Pilih bahasa pilihan anda untuk bermula",
+    sdgBadge: "SDG 4: Pendidikan Berkualiti",
+    heroTitle: "Kuasai Pembelajaran Anda dengan",
+    heroHighlight: " Pembelajaran Pintar",
+    heroDescription: "Platform komprehensif yang direka untuk pelajar sekolah menengah. Alami pembelajaran adaptif dengan bantuan AI, jejaki kemajuan anda, dan capai kecemerlangan akademik.",
+    getStarted: "Mula Sekarang",
+    learnMore: "Ketahui Lebih Lanjut",
+    students: "Pelajar",
+    lessons: "Pelajaran",
+    successRate: "Kadar Kejayaan",
+    whyChoose: "Mengapa Pilih SparkLearn?",
+    whyChooseDesc: "Direka khusus untuk pelajar sekolah menengah dengan ciri-ciri yang meningkatkan keberkesanan pembelajaran",
+    adaptiveLearning: "Pembelajaran Adaptif",
+    adaptiveLearningDesc: "Pelajaran berkuasa AI yang menyesuaikan dengan gaya dan kadar pembelajaran anda, memastikan penguasaan setiap konsep sebelum meneruskan.",
+    trackProgress: "Jejaki Kemajuan",
+    trackProgressDesc: "Pantau perjalanan pembelajaran anda dengan analitik terperinci, pencapaian, dan metrik prestasi untuk kekal bermotivasi.",
+    aiTutor: "Sokongan Tutor AI",
+    aiTutorDesc: "Dapatkan bantuan segera 24/7 dengan tutor pintar kami. Tanya soalan dan terima penjelasan terperinci bila-bila masa.",
+    readyToExcel: "Bersedia untuk Cemerlang dalam Pembelajaran?",
+    joinStudents: "Sertai ribuan pelajar yang mencapai matlamat akademik mereka dengan SparkLearn",
+    startLearning: "Mula Belajar Hari Ini"
+  },
+  zh: {
+    welcome: "欢迎来到学习应用",
+    selectLanguage: "选择您的首选语言开始使用",
+    sdgBadge: "SDG 4: 优质教育",
+    heroTitle: "通过",
+    heroHighlight: "智能学习掌握您的学习",
+    heroDescription: "专为中学生设计的综合平台。体验AI辅助的自适应学习，跟踪您的进度，实现学业卓越。",
+    getStarted: "开始使用",
+    learnMore: "了解更多",
+    students: "学生",
+    lessons: "课程",
+    successRate: "成功率",
+    whyChoose: "为什么选择 SparkLearn？",
+    whyChooseDesc: "专为中学生设计，具有提高学习效果的功能",
+    adaptiveLearning: "自适应学习",
+    adaptiveLearningDesc: "AI驱动的课程根据您的学习风格和节奏进行调整，确保在进步之前掌握每个概念。",
+    trackProgress: "跟踪进度",
+    trackProgressDesc: "通过详细的分析、成就和性能指标监控您的学习旅程，保持动力。",
+    aiTutor: "AI导师支持",
+    aiTutorDesc: "通过我们的智能导师获得24/7即时帮助。随时提问并获得详细解释。",
+    readyToExcel: "准备好在学习中取得优异成绩吗？",
+    joinStudents: "加入成千上万通过SparkLearn实现学术目标的学生",
+    startLearning: "今天开始学习"
+  }
+};
 
 const Index = () => {
   const navigate = useNavigate();
-  const [language, setLanguage] = useState<"en" | "ms" | "zh" | null>(null);
+  const { lang } = useParams<{ lang?: SupportedLanguage }>();
+  const [language, setLanguage] = useState<SupportedLanguage | null>(null);
 
-  const handleLanguageSelect = (lang: "en" | "ms" | "zh") => {
-    setLanguage(lang);
+  useEffect(() => {
+    if (isValidLanguage(lang)) {
+      setLanguage(lang);
+    }
+  }, [lang]);
+
+  const handleLanguageSelect = (selectedLang: SupportedLanguage) => {
+    setLanguage(selectedLang);
+    navigate(`/${selectedLang}`);
   };
 
   const handleGetStarted = () => {
-    navigate("/dashboard");
+    navigate(language ? `/${language}/dashboard` : "/dashboard");
   };
 
   if (!language) {
     return <LanguageSelector onSelect={handleLanguageSelect} />;
   }
 
+  const t = translations[language];
+
   return (
-    <div className="min-h-screen gradient-subtle">
+    <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="relative overflow-hidden">
-        <div className="container mx-auto px-4 py-16 md:py-24">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="space-y-8 animate-slide-in">
-              <div className="space-y-4">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-semibold">
-                  <Sparkles size={16} />
-                  Quality Education for Everyone
+      <section className="relative overflow-hidden border-b">
+        <div className="container mx-auto px-4 py-20 md:py-28">
+          <div className="grid md:grid-cols-2 gap-16 items-center">
+            <div className="space-y-8">
+              <div className="space-y-6">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary/5 text-primary text-sm font-medium border border-primary/10">
+                  <BookOpen size={16} />
+                  {t.sdgBadge}
                 </div>
-                <h1 className="text-5xl md:text-6xl font-bold leading-tight">
-                  Learn Smarter,
-                  <span className="gradient-primary bg-clip-text text-transparent"> Not Harder</span>
+                <h1 className="text-4xl md:text-5xl font-bold leading-tight text-foreground">
+                  {t.heroTitle}
+                  <span className="text-primary">{t.heroHighlight}</span>
                 </h1>
-                <p className="text-xl text-muted-foreground">
-                  Personalized, gamified learning that adapts to your pace. Master subjects with AI-powered guidance and earn achievements along the way.
+                <p className="text-lg text-muted-foreground leading-relaxed">
+                  {t.heroDescription}
                 </p>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4">
-                <Button variant="gradient" size="xl" onClick={handleGetStarted}>
-                  Start Learning
-                  <ArrowRight size={20} />
+                <Button size="lg" onClick={handleGetStarted}>
+                  {t.getStarted}
+                  <ArrowRight size={18} />
                 </Button>
-                <Button variant="outline" size="xl">
-                  Watch Demo
+                <Button variant="outline" size="lg">
+                  {t.learnMore}
                 </Button>
               </div>
 
-              <div className="flex items-center gap-8 pt-4">
+              <div className="grid grid-cols-3 gap-6 pt-6 border-t">
                 <div>
-                  <p className="text-3xl font-bold">10k+</p>
-                  <p className="text-sm text-muted-foreground">Active Learners</p>
+                  <p className="text-2xl font-bold text-foreground">10,000+</p>
+                  <p className="text-sm text-muted-foreground">{t.students}</p>
                 </div>
-                <div className="h-12 w-px bg-border" />
                 <div>
-                  <p className="text-3xl font-bold">500+</p>
-                  <p className="text-sm text-muted-foreground">Lessons</p>
+                  <p className="text-2xl font-bold text-foreground">500+</p>
+                  <p className="text-sm text-muted-foreground">{t.lessons}</p>
                 </div>
-                <div className="h-12 w-px bg-border" />
                 <div>
-                  <p className="text-3xl font-bold">98%</p>
-                  <p className="text-sm text-muted-foreground">Success Rate</p>
+                  <p className="text-2xl font-bold text-foreground">98%</p>
+                  <p className="text-sm text-muted-foreground">{t.successRate}</p>
                 </div>
               </div>
             </div>
 
-            <div className="relative animate-float">
-              <div className="absolute inset-0 gradient-primary blur-3xl opacity-20 rounded-full" />
+            <div className="relative">
               <img
                 src={heroImage}
                 alt="Students learning together"
-                className="relative rounded-2xl shadow-2xl w-full"
+                className="rounded-lg shadow-lg w-full border"
               />
             </div>
           </div>
@@ -84,62 +168,68 @@ const Index = () => {
       </section>
 
       {/* Features Section */}
-      <section className="container mx-auto px-4 py-16">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold mb-4">Why Choose Study App?</h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Experience learning designed for students aged 7-17 with features that make education engaging and effective
+      <section className="container mx-auto px-4 py-20">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl font-bold mb-4 text-foreground">{t.whyChoose}</h2>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            {t.whyChooseDesc}
           </p>
         </div>
 
         <div className="grid md:grid-cols-3 gap-8">
-          <Card className="p-8 hover:shadow-xl transition-all duration-300 hover:-translate-y-2">
-            <div className="w-16 h-16 rounded-2xl gradient-primary flex items-center justify-center mb-6 shadow-glow">
-              <BookOpen size={32} className="text-primary-foreground" />
-            </div>
-            <h3 className="text-2xl font-bold mb-4">Personalized Learning</h3>
-            <p className="text-muted-foreground">
-              AI-powered lessons that adapt to your learning style and pace, ensuring you master each concept before moving forward.
-            </p>
-          </Card>
+          <SpotlightCard spotlightColor="rgba(59, 130, 246, 0.2)">
+            <Card className="p-8 hover:shadow-md transition-all duration-200 border bg-transparent">
+              <div className="w-14 h-14 rounded-lg bg-primary/10 flex items-center justify-center mb-6">
+                <BookOpen size={28} className="text-primary" />
+              </div>
+              <h3 className="text-xl font-bold mb-3 text-foreground">{t.adaptiveLearning}</h3>
+              <p className="text-muted-foreground leading-relaxed">
+                {t.adaptiveLearningDesc}
+              </p>
+            </Card>
+          </SpotlightCard>
 
-          <Card className="p-8 hover:shadow-xl transition-all duration-300 hover:-translate-y-2">
-            <div className="w-16 h-16 rounded-2xl gradient-accent flex items-center justify-center mb-6 shadow-glow">
-              <Trophy size={32} className="text-accent-foreground" />
-            </div>
-            <h3 className="text-2xl font-bold mb-4">Gamified Experience</h3>
-            <p className="text-muted-foreground">
-              Earn badges, maintain streaks, and compete on leaderboards. Learning becomes an exciting journey of achievements.
-            </p>
-          </Card>
+          <SpotlightCard spotlightColor="rgba(34, 197, 94, 0.2)">
+            <Card className="p-8 hover:shadow-md transition-all duration-200 border bg-transparent">
+              <div className="w-14 h-14 rounded-lg bg-success/10 flex items-center justify-center mb-6">
+                <Trophy size={28} className="text-success" />
+              </div>
+              <h3 className="text-xl font-bold mb-3 text-foreground">{t.trackProgress}</h3>
+              <p className="text-muted-foreground leading-relaxed">
+                {t.trackProgressDesc}
+              </p>
+            </Card>
+          </SpotlightCard>
 
-          <Card className="p-8 hover:shadow-xl transition-all duration-300 hover:-translate-y-2">
-            <div className="w-16 h-16 rounded-2xl gradient-success flex items-center justify-center mb-6 shadow-glow">
-              <Users size={32} className="text-success-foreground" />
-            </div>
-            <h3 className="text-2xl font-bold mb-4">AI Tutor Support</h3>
-            <p className="text-muted-foreground">
-              Get instant help with any question. Our AI tutor is available 24/7 to explain concepts and guide you through challenges.
-            </p>
-          </Card>
+          <SpotlightCard spotlightColor="rgba(168, 85, 247, 0.2)">
+            <Card className="p-8 hover:shadow-md transition-all duration-200 border bg-transparent">
+              <div className="w-14 h-14 rounded-lg bg-accent/10 flex items-center justify-center mb-6">
+                <Users size={28} className="text-accent" />
+              </div>
+              <h3 className="text-xl font-bold mb-3 text-foreground">{t.aiTutor}</h3>
+              <p className="text-muted-foreground leading-relaxed">
+                {t.aiTutorDesc}
+              </p>
+            </Card>
+          </SpotlightCard>
         </div>
       </section>
 
       {/* CTA Section */}
-      <section className="container mx-auto px-4 py-16">
-        <Card className="gradient-primary text-primary-foreground p-12 text-center shadow-2xl">
-          <h2 className="text-4xl font-bold mb-4">Ready to Transform Your Learning?</h2>
-          <p className="text-xl opacity-90 mb-8 max-w-2xl mx-auto">
-            Join thousands of students who are already achieving their academic goals with Study App
+      <section className="container mx-auto px-4 py-20">
+        <Card className="bg-primary text-primary-foreground p-12 text-center border-0">
+          <h2 className="text-3xl font-bold mb-4">{t.readyToExcel}</h2>
+          <p className="text-lg opacity-90 mb-8 max-w-2xl mx-auto">
+            {t.joinStudents}
           </p>
           <Button
             variant="secondary"
-            size="xl"
+            size="lg"
             onClick={handleGetStarted}
-            className="shadow-lg hover:scale-105 transition-transform"
+            className="shadow-md"
           >
-            Get Started Now
-            <ArrowRight size={20} />
+            {t.startLearning}
+            <ArrowRight size={18} />
           </Button>
         </Card>
       </section>

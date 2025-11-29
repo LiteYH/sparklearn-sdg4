@@ -6,11 +6,13 @@ import { BadgeComponent } from "@/components/Badge";
 import { ProgressBar } from "@/components/ProgressBar";
 import Galaxy from "@/components/Galaxy";
 import BubbleMenu from "@/components/BubbleMenu";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { BookOpen, Trophy, Flame, MessageCircle, BarChart3, GraduationCap } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const { lang } = useParams<{ lang?: "en" | "ms" | "zh" }>();
   const [streak] = useState(7);
   const [totalPoints] = useState(450);
   const [showBubbleMenu, setShowBubbleMenu] = useState(false);
@@ -107,7 +109,7 @@ export default function Dashboard() {
                 <Button 
                   variant="ghost" 
                   size="icon" 
-                  onClick={() => navigate("/chat")}
+                  onClick={() => navigate(lang ? `/${lang}/chat` : "/chat")}
                   className="hover:bg-white/10 text-white"
                 >
                   <MessageCircle size={20} />
@@ -115,11 +117,12 @@ export default function Dashboard() {
                 <Button 
                   variant="ghost" 
                   size="icon" 
-                  onClick={() => navigate("/progress")}
+                  onClick={() => navigate(lang ? `/${lang}/progress` : "/progress")}
                   className="hover:bg-white/10 text-white"
                 >
                   <BarChart3 size={20} />
                 </Button>
+                <LanguageSwitcher />
               </div>
             </div>
           </div>
@@ -199,7 +202,7 @@ export default function Dashboard() {
                     <LessonCard
                       key={lesson.id}
                       {...lesson}
-                      onClick={() => navigate(`/lesson/${lesson.id}`)}
+                      onClick={() => navigate(lang ? `/${lang}/lesson/${lesson.id}` : `/lesson/${lesson.id}`)}
                     />
                   ))}
                 </div>
@@ -240,7 +243,7 @@ export default function Dashboard() {
                         bgColor: '#374151',
                         textColor: '#ffffff'
                       },
-                      onClick: () => navigate(`/lesson/${lesson.id}`)
+                      onClick: () => navigate(lang ? `/${lang}/lesson/${lesson.id}` : `/lesson/${lesson.id}`)
                     }))}
                     animationEase="back.out(1.7)"
                     animationDuration={0.6}
@@ -266,7 +269,7 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card 
               className="p-6 bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all cursor-pointer" 
-              onClick={() => navigate("/chat")}
+              onClick={() => navigate(lang ? `/${lang}/chat` : "/chat")}
             >
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center">
@@ -281,7 +284,7 @@ export default function Dashboard() {
 
             <Card 
               className="p-6 bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all cursor-pointer" 
-              onClick={() => navigate("/progress")}
+              onClick={() => navigate(lang ? `/${lang}/progress` : "/progress")}
             >
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">

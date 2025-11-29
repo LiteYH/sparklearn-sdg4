@@ -40,7 +40,7 @@ export default function Feedback() {
               passed ? "bg-gradient-to-br from-green-500 to-emerald-500" : "bg-gradient-to-br from-orange-500 to-yellow-500"
             } shadow-lg shadow-${passed ? "green" : "orange"}-500/50`}
           >
-            <Trophy size={48} className="text-white" />
+            <Trophy size={40} className={passed ? "text-white" : "text-white"} />
           </div>
           
           <div>
@@ -114,7 +114,7 @@ export default function Feedback() {
             onClick={() => navigate("/dashboard")}
           >
             Continue Learning
-            <ArrowRight size={20} />
+            <ArrowRight size={18} />
           </Button>
         </div>
       </Card>

@@ -11,6 +11,7 @@ import Feedback from "./pages/Feedback";
 import Chat from "./pages/Chat";
 import Progress from "./pages/Progress";
 import NotFound from "./pages/NotFound";
+import TextCursor from "./components/TextCursor";
 
 const queryClient = new QueryClient();
 
@@ -19,9 +20,24 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
+      <TextCursor 
+        spacing={80}
+        followMouseDirection={true}
+        randomFloat={true}
+        exitDuration={0.3}
+        removalInterval={20}
+        maxPoints={10}
+      />
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/:lang" element={<Index />} />
+          <Route path="/:lang/dashboard" element={<Dashboard />} />
+          <Route path="/:lang/lesson/:id" element={<Lesson />} />
+          <Route path="/:lang/quiz/:id" element={<Quiz />} />
+          <Route path="/:lang/feedback/:id" element={<Feedback />} />
+          <Route path="/:lang/chat" element={<Chat />} />
+          <Route path="/:lang/progress" element={<Progress />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/lesson/:id" element={<Lesson />} />
           <Route path="/quiz/:id" element={<Quiz />} />
