@@ -46,12 +46,12 @@ export const LanguageSelector = ({ onSelect }: LanguageSelectorProps) => {
               key={lang.code}
               variant="outline"
               size="lg"
-              className="w-full justify-between text-left h-auto py-4"
+              className="w-full justify-between text-left h-auto py-4 bg-white/10 border-white/30 text-white hover:bg-white/20 hover:border-white/50 backdrop-blur-sm"
               onClick={() => handleLanguageSelect(lang.code)}
             >
               <div>
-                <div className="font-semibold text-base">{lang.name}</div>
-                <div className="text-sm text-muted-foreground">{lang.nativeName}</div>
+                <div className="font-semibold text-base text-white">{lang.name}</div>
+                <div className="text-sm text-white/70">{lang.nativeName}</div>
               </div>
             </Button>
           ))}
