@@ -1,3 +1,0 @@
-"""
-Database models (placeholder for future ORM implementation)
-"""

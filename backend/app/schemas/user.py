@@ -1,40 +1,136 @@
 """
-User schemas for request/response validation
+User-related Pydantic schemas for request/response validation.
+
+This module defines all schemas related to users, including profile data,
+preferences, and statistics. These schemas are used for API request
+validation and response serialization.
 """
 
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 from typing import Optional
-from pydantic import BaseModel, EmailStr, Field
+from datetime import datetime, date
+from enum import Enum
+
+
+class DifficultyLevel(str, Enum):
+    """Quiz difficulty levels."""
+    EASY = "easy"
+    MEDIUM = "medium"
+    HARD = "hard"
 
 
 class UserBase(BaseModel):
-    """Base user schema with shared fields"""
-    username: str = Field(..., min_length=3, max_length=50)
-    email: EmailStr
-    full_name: Optional[str] = None
+    """
+    Base user schema with common fields.
+    
+    Attributes:
+        username: User's display name
+        email: User's email address
+    """
+    username: str = Field(..., min_length=3, max_length=50, description="User's display name")
+    email: EmailStr = Field(..., description="User's email address")
 
 
 class UserCreate(UserBase):
-    """Schema for creating a new user"""
-    password: str = Field(..., min_length=8)
+    """
+    Schema for creating a new user.
+    
+    Used when a new user signs up through Clerk and we create
+    their profile in our database.
+    
+    Attributes:
+        clerk_id: Unique identifier from Clerk authentication
+    """
+    clerk_id: str = Field(..., description="Clerk authentication user ID")
 
 
 class UserUpdate(BaseModel):
-    """Schema for updating a user (all fields optional)"""
+    """
+    Schema for updating user information.
+    
+    All fields are optional to allow partial updates.
+    """
     username: Optional[str] = Field(None, min_length=3, max_length=50)
     email: Optional[EmailStr] = None
-    full_name: Optional[str] = None
-    password: Optional[str] = Field(None, min_length=8)
 
 
-class User(UserBase):
-    """Schema for user response (excludes password)"""
-    id: int
-    is_active: bool = True
-    created_at: Optional[str] = None
+class UserResponse(UserBase):
+    """
+    Schema for user responses returned by the API.
     
-    model_config = {"from_attributes": True}
+    Includes all user data plus computed statistics.
+    """
+    id: str
+    clerk_id: str
+    total_points: int = 0
+    current_streak: int = 0
+    longest_streak: int = 0
+    last_daily_quiz_date: Optional[date] = None
+    created_at: datetime
+    updated_at: datetime
+    
+    model_config = ConfigDict(from_attributes=True)
 
 
-class UserInDB(User):
-    """Schema for user in database (includes hashed password)"""
-    hashed_password: str
+class UserStats(BaseModel):
+    """
+    User statistics summary.
+    
+    Provides an overview of user performance and progress.
+    """
+    total_points: int
+    current_streak: int
+    longest_streak: int
+    total_quizzes: int
+    total_daily_quizzes: int
+    average_accuracy: float
+    total_badges: int
+    rank: Optional[int] = None
+
+
+class UserPreferencesBase(BaseModel):
+    """
+    Base schema for user preferences.
+    
+    Attributes:
+        preferred_difficulty: User's preferred quiz difficulty
+        preferred_questions_count: Preferred number of questions per quiz
+        daily_reminder_enabled: Whether to send daily quiz reminders
+    """
+    preferred_difficulty: DifficultyLevel = Field(
+        default=DifficultyLevel.MEDIUM,
+        description="Preferred quiz difficulty level"
+    )
+    preferred_questions_count: int = Field(
+        default=10,
+        ge=5,
+        le=30,
+        description="Preferred number of questions per quiz"
+    )
+    daily_reminder_enabled: bool = Field(
+        default=True,
+        description="Enable daily quiz reminders"
+    )
+
+
+class UserPreferencesCreate(UserPreferencesBase):
+    """Schema for creating user preferences."""
+    pass
+
+
+class UserPreferencesUpdate(BaseModel):
+    """Schema for updating user preferences (all optional)."""
+    preferred_difficulty: Optional[DifficultyLevel] = None
+    preferred_questions_count: Optional[int] = Field(None, ge=5, le=30)
+    daily_reminder_enabled: Optional[bool] = None
+
+
+class UserPreferencesResponse(UserPreferencesBase):
+    """Schema for user preferences responses."""
+    id: str
+    user_id: str
+    created_at: datetime
+    updated_at: datetime
+    
+    model_config = ConfigDict(from_attributes=True)
+
