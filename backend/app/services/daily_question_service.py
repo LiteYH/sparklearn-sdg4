@@ -9,9 +9,9 @@ history, weak/strong areas, and personalization recommendations.
 from typing import Dict, List, Optional
 from pydantic import BaseModel, Field
 from langchain.agents import create_agent
+from langchain.agents.structured_output import ToolStrategy
 from langchain.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain.messages import HumanMessage
 from app.core.config import settings
 from app.core.database import get_supabase_client
 from app.schemas.ai_personalization import (
@@ -22,6 +22,11 @@ from app.schemas.ai_personalization import (
 )
 from app.services.ai_personalization_service import AIPersonalizationService
 import json
+import os
+try:
+    from sympy import sympify, simplify, SympifyError
+except ImportError:
+    print("Warning: sympy not installed. Math evaluation tool will not work.")
 
 
 # Pydantic model for structured question output
@@ -68,14 +73,49 @@ class DailyQuestionService:
         if not self.model:
             # Initialize Google Gemini model
             try:
+                print(settings.GOOGLE_API_KEY)
                 self.model = ChatGoogleGenerativeAI(
                     model=settings.GEMINI_MODEL_NAME,
                     temperature=0.7,
                     google_api_key=settings.GOOGLE_API_KEY,
                 )
+                print(f"API Key from settings: {settings.GOOGLE_API_KEY}")
+                print(f"Working directory: {os.getcwd()}")
             except Exception as e:
                 print(f"Error initializing Gemini model: {e}")
                 raise
+    
+    @staticmethod
+    @tool
+    def evaluate_math_expression(expression: str) -> str:
+        """
+        Evaluate a mathematical expression or equation for accuracy.
+        Use this tool to verify numerical answers, simplify expressions,
+        or perform calculations when generating or validating integration questions.
+        
+        Args:
+            expression: Mathematical expression to evaluate (e.g., "2+2", "integrate(3*x**2 + 2*x, (x, 0, 1))")
+            
+        Returns:
+            JSON string with evaluation result and simplified form
+        """
+        try:
+            # Try to parse and evaluate the expression
+            result = sympify(expression)
+            simplified = simplify(result)
+            
+            return json.dumps({
+                "success": True,
+                "result": str(result),
+                "simplified": str(simplified),
+                "numerical_value": float(simplified) if simplified.is_number else None
+            })
+        except (SympifyError, Exception) as e:
+            return json.dumps({
+                "success": False,
+                "error": str(e),
+                "message": "Unable to evaluate expression. Please check the syntax."
+            })
     
     @staticmethod
     @tool
@@ -189,55 +229,10 @@ class DailyQuestionService:
                 "note": "No previous quiz history"
             })
     
-    def _create_agent(self):
-        """Create LangChain agent with tools for question generation."""
-        self._initialize_model()
-        
-        # Define tools for the agent to use
-        tools = [
-            self.get_user_personalization,
-            self.get_user_preferences,
-            self.get_recent_quiz_performance
-        ]
-        
-        # System prompt for the agent
-        system_prompt = """You are an expert math educator specializing in integration for Malaysian secondary school students (Form 4-5, ages 16-17).
-
-Your task is to generate a personalized daily math integration question that:
-1. Matches the user's current skill level and personalization data
-2. Focuses on their weak areas to help them improve
-3. Is appropriate for Malaysian secondary school curriculum (KSSM/SPM)
-4. Uses clear mathematical notation and proper formatting
-5. Includes step-by-step solution guidance
-
-IMPORTANT GUIDELINES:
-- Topics should ONLY be from the Malaysian secondary school integration syllabus
-- Questions should be at the appropriate difficulty level (easy, medium, or hard)
-- Focus on weak areas identified in personalization data to maximize learning
-- Use LaTeX notation for mathematical expressions (e.g., \\int, \\frac, etc.)
-- Provide comprehensive solution steps with explanations
-- Include common mistakes students make to help them avoid errors
-
-When you have gathered the user's data using the tools, generate ONE high-quality question with:
-1. Question text with clear problem statement
-2. Correct answer
-3. Step-by-step solution
-4. Topic category from the Malaysian syllabus
-5. Difficulty level
-6. Explanation of why this question helps the user
-
-Use the tools to gather user data, then generate the question."""
-
-        # Create the agent
-        self.agent = create_agent(
-            model=self.model,
-            tools=tools,
-            system_prompt=system_prompt
-        )
-    
     async def generate_daily_question(self, user_id: str) -> Dict:
         """
-        Generate a personalized daily question for a user using structured output.
+        Generate a personalized daily question for a user using LangChain v1.0 agent
+        with structured output via response_format.
         
         Args:
             user_id: The user's internal ID
@@ -245,10 +240,10 @@ Use the tools to gather user data, then generate the question."""
         Returns:
             Dict containing the generated question with metadata
         """
-        # Initialize model with structured output
+        # Initialize model
         self._initialize_model()
         
-        # Get user context data by invoking the tools
+        # Get user context data by invoking the tools directly
         personalization_data = self.get_user_personalization.invoke({"user_id": user_id})
         preferences_data = self.get_user_preferences.invoke({"user_id": user_id})
         performance_data = self.get_recent_quiz_performance.invoke({"user_id": user_id})
@@ -259,7 +254,7 @@ Use the tools to gather user data, then generate the question."""
         performance = json.loads(performance_data)
         
         # Create prompt with context
-        prompt = f"""Generate a personalized daily math integration question for a Malaysian secondary school student (Form 4-5, SPM level).
+        user_prompt = f"""Generate a personalized daily math integration question for a Malaysian secondary school student (Form 4-5, SPM level).
 
 User Context:
 - Weak areas: {', '.join(personalization.get('weak_areas', [])) or 'None identified yet'}
@@ -275,19 +270,61 @@ Guidelines:
 4. Provide clear step-by-step solutions
 5. Include common mistakes students make
 6. Question should be appropriate for Malaysian SPM curriculum
+7. Use the evaluate_math_expression tool to verify your answer is correct
 
-Generate ONE comprehensive integration question."""
+Generate ONE comprehensive integration question with accurate answer."""
         
         try:
-            # Use structured output for reliable JSON generation
-            model_with_structure = self.model.with_structured_output(DailyQuestionOutput)
-            result = model_with_structure.invoke(prompt)
+            # Create agent with structured output using response_format
+            agent = create_agent(
+                model=self.model,
+                tools=[
+                    self.get_user_personalization,
+                    self.get_user_preferences,
+                    self.get_recent_quiz_performance,
+                    self.evaluate_math_expression
+                ],
+                system_prompt="""You are an expert math educator specializing in integration for Malaysian secondary school students (Form 4-5, ages 16-17).
+
+Your task is to generate a personalized daily math integration question that:
+1. Matches the user's current skill level and personalization data
+2. Focuses on their weak areas to help them improve
+3. Is appropriate for Malaysian secondary school curriculum (KSSM/SPM)
+4. Uses clear mathematical notation and proper formatting
+5. Includes step-by-step solution guidance
+
+IMPORTANT GUIDELINES:
+- Topics should ONLY be from the Malaysian secondary school integration syllabus
+- Questions should be at the appropriate difficulty level (easy, medium, or hard)
+- Use LaTeX notation for mathematical expressions (e.g., \\int, \\frac, etc.)
+- Provide comprehensive solution steps with explanations
+- Include common mistakes students make to help them avoid errors
+- ALWAYS use the evaluate_math_expression tool to verify your numerical answers are correct
+
+When generating a question:
+1. Consider the user's weak areas and focus on those topics
+2. Use the evaluate_math_expression tool to verify your answer
+3. Generate ONE high-quality question with all required fields""",
+                response_format=ToolStrategy(DailyQuestionOutput)
+            )
             
-            # Convert Pydantic model to dict
-            return result.model_dump()
+            # Invoke agent with user prompt
+            result = agent.invoke({
+                "messages": [{"role": "user", "content": user_prompt}]
+            })
+            
+            # Extract structured response
+            if "structured_response" in result:
+                question_output = result["structured_response"]
+                # Convert Pydantic model to dict if needed
+                if isinstance(question_output, DailyQuestionOutput):
+                    return question_output.model_dump()
+                return question_output
+            else:
+                raise Exception("No structured response received from agent")
             
         except Exception as e:
-            print(f"Error generating daily question: {e}")
+            print(f"Error generating daily question with agent: {e}")
             # Fallback question
             return {
                 "question_text": "Evaluate $$\\int 2x \\, dx$$",

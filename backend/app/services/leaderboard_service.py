@@ -7,7 +7,7 @@ This module handles leaderboard queries and ranking calculations.
 from datetime import date, timedelta
 from typing import Optional
 from app.core.database import get_supabase_client
-from app.schemas.leaderboard import LeaderboardEntry, LeaderboardResponse
+from app.schemas.leaderboard import LeaderboardEntry, LeaderboardResponse, BadgeInfo
 
 
 class LeaderboardService:
@@ -57,6 +57,22 @@ class LeaderboardService:
             total_quizzes = len(quizzes)
             avg_accuracy = sum(q.get("accuracy", 0) for q in quizzes) / total_quizzes if total_quizzes > 0 else 0
             
+            # Get user's badges
+            badges_response = self.supabase.table("user_badges").select(
+                "badge_id, badges(id, name, badge_type, icon_url)"
+            ).eq("user_id", user["id"]).execute()
+            
+            badges = []
+            for badge_data in badges_response.data:
+                if badge_data.get("badges"):
+                    badge = badge_data["badges"]
+                    badges.append(BadgeInfo(
+                        id=badge["id"],
+                        name=badge["name"],
+                        badge_type=badge["badge_type"],
+                        icon_url=badge.get("icon_url")
+                    ))
+            
             # Apply timeframe filter if needed
             if timeframe != "all_time":
                 filtered_quizzes = self._filter_by_timeframe(quizzes, timeframe)
@@ -72,7 +88,8 @@ class LeaderboardService:
                     total_points=user["total_points"],
                     current_streak=user["current_streak"],
                     total_quizzes=total_quizzes,
-                    average_accuracy=round(avg_accuracy, 2)
+                    average_accuracy=round(avg_accuracy, 2),
+                    badges=badges
                 )
                 entries.append(entry)
             

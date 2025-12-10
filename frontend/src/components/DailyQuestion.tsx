@@ -17,6 +17,7 @@ interface DailyQuestionData {
   common_mistakes: string[];
   date: string;
   completed: boolean;
+  correct_answer?: string;
 }
 
 interface DailyQuestionResult {
@@ -235,10 +236,10 @@ export default function DailyQuestion() {
                     <>
                       <p className="font-semibold">Not quite right</p>
                       <p className="text-sm text-gray-300 mt-1">
-                        Your answer: {result.user_answer}
+                        Your answer: <MathText className="inline">{result.user_answer}</MathText>
                       </p>
                       <p className="text-sm text-gray-300">
-                        Correct answer: {result.correct_answer}
+                        Correct answer: <MathText className="inline">{result.correct_answer}</MathText>
                       </p>
                     </>
                   )}
@@ -246,7 +247,7 @@ export default function DailyQuestion() {
                   {result.ai_feedback && (
                     <div className="mt-3 pt-3 border-t border-gray-600/30">
                       <p className="text-xs font-semibold text-purple-400 mb-1">AI Teacher Feedback:</p>
-                      <p className="text-sm text-gray-200 italic">{result.ai_feedback}</p>
+                      <MathText className="text-sm text-gray-200 italic">{result.ai_feedback}</MathText>
                     </div>
                   )}
                 </AlertDescription>
@@ -270,7 +271,7 @@ export default function DailyQuestion() {
               ))}
             </ol>
             {result.explanation && (
-              <p className="text-sm text-gray-400 mt-3 italic">{result.explanation}</p>
+              <MathText className="text-sm text-gray-400 mt-3 italic">{result.explanation}</MathText>
             )}
           </div>
         )}
@@ -281,7 +282,9 @@ export default function DailyQuestion() {
             <h4 className="font-semibold text-yellow-400 text-sm mb-2">Common Mistakes to Avoid:</h4>
             <ul className="list-disc list-inside space-y-1 text-gray-300 text-sm">
               {question.common_mistakes.map((mistake, idx) => (
-                <li key={idx}>{mistake}</li>
+                <li key={idx}>
+                  <MathText className="inline">{mistake}</MathText>
+                </li>
               ))}
             </ul>
           </div>

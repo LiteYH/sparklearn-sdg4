@@ -13,12 +13,14 @@ from app.schemas.daily_question import (
 )
 from app.services.daily_question_service import DailyQuestionService
 from app.services.user_service import UserService
+from app.services.badge_service import BadgeService
 from app.core.auth import get_current_user
 from datetime import date
 
 router = APIRouter()
 daily_question_service = DailyQuestionService()
 user_service = UserService()
+badge_service = BadgeService()
 
 
 @router.get("/today", response_model=DailyQuestionResponse)
@@ -78,7 +80,8 @@ async def get_today_daily_question(
             latex_expressions=question.get("latex_expressions", []),
             common_mistakes=question.get("common_mistakes", []),
             date=result.get("date", str(date.today())),
-            completed=False
+            completed=False,
+            correct_answer=question.get("correct_answer", "")
         )
         
     except Exception as e:
@@ -144,6 +147,13 @@ async def submit_daily_question_answer(
             today = date.today()
             await user_service.update_daily_quiz_date(user_id, today)
             streak_updated = True
+            
+            # Check and award badges after daily question completion
+            newly_awarded = await badge_service.check_and_award_badges(user_id)
+            
+            # Add badge info to result if any were awarded
+            if newly_awarded:
+                print(f"Newly awarded badges for user {user_id}: {[b['name'] for b in newly_awarded]}")
         
         return DailyQuestionResult(
             is_correct=result["is_correct"],

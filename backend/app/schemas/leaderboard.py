@@ -5,8 +5,16 @@ This module defines schemas for leaderboard entries and rankings.
 """
 
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Optional, List
 from datetime import date
+
+
+class BadgeInfo(BaseModel):
+    """Schema for badge information in leaderboard."""
+    id: str
+    name: str
+    badge_type: str
+    icon_url: Optional[str] = None
 
 
 class LeaderboardEntry(BaseModel):
@@ -23,6 +31,7 @@ class LeaderboardEntry(BaseModel):
         current_streak: User's current daily streak
         total_quizzes: Number of quizzes completed
         average_accuracy: Average accuracy across all quizzes
+        badges: List of badges earned by the user
     """
     rank: int = Field(..., ge=1, description="Position on leaderboard")
     user_id: str
@@ -31,6 +40,7 @@ class LeaderboardEntry(BaseModel):
     current_streak: int = Field(..., ge=0)
     total_quizzes: int = Field(..., ge=0)
     average_accuracy: float = Field(..., ge=0, le=100, description="Average accuracy percentage")
+    badges: List[BadgeInfo] = Field(default_factory=list, description="Badges earned by the user")
 
 
 class LeaderboardResponse(BaseModel):

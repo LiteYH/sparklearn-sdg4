@@ -26,6 +26,7 @@ class DailyQuestionResponse(BaseModel):
     common_mistakes: List[str] = Field(default_factory=list, description="Common student errors")
     date: str = Field(..., description="Date of the question")
     completed: bool = Field(default=False, description="Whether already completed today")
+    correct_answer: Optional[str] = Field(None, description="The correct answer (only included for validation)")
 
 
 class DailyQuestionAnswer(BaseModel):

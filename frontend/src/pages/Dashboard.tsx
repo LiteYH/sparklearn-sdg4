@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LessonCard } from "@/components/LessonCard";
 import { BadgeComponent } from "@/components/Badge";
 import { ProgressBar } from "@/components/ProgressBar";
 import DailyQuestion from "@/components/DailyQuestion";
+import { Leaderboard } from "@/components/Leaderboard";
 import Galaxy from "@/components/Galaxy";
 import BubbleMenu from "@/components/BubbleMenu";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -200,6 +202,23 @@ export default function Dashboard() {
             </Card>
           </div>
 
+          {/* Tabs for different sections */}
+          <Tabs defaultValue="overview" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:inline-grid bg-white/10 backdrop-blur-md">
+              <TabsTrigger value="overview" className="data-[state=active]:bg-purple-600">
+                Overview
+              </TabsTrigger>
+              <TabsTrigger value="leaderboard" className="data-[state=active]:bg-purple-600">
+                Leaderboard
+              </TabsTrigger>
+              <TabsTrigger value="achievements" className="data-[state=active]:bg-purple-600">
+                Achievements
+              </TabsTrigger>
+            </TabsList>
+
+            {/* Overview Tab */}
+            <TabsContent value="overview" className="space-y-8 mt-6">
+
           {/* Overall Progress - Using Real Data */}
           <Card className="p-6 space-y-4 bg-white/5 backdrop-blur-md border border-white/10">
             <div className="flex items-center justify-between">
@@ -218,98 +237,6 @@ export default function Dashboard() {
 
           {/* Daily Math Challenge - AI Generated Question */}
           <DailyQuestion />
-
-          {/* Badges - Using Real Data */}
-          <Card className="p-6 space-y-6 bg-white/5 backdrop-blur-md border border-white/10">
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-white">
-                Your Achievements
-              </h2>
-              <span className="text-sm text-gray-300 bg-white/10 px-3 py-1 rounded-full">
-                {dashboardData.badges.total_earned}/{dashboardData.badges.total_available} Earned
-              </span>
-            </div>
-            
-            {/* Earned Badges Section */}
-            {dashboardData.badges.earned_badges.length > 0 && (
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-purple-400">Earned Badges</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {dashboardData.badges.earned_badges.map((badge) => (
-                    <div
-                      key={badge.id}
-                      className="flex items-center gap-4 p-4 rounded-lg bg-gradient-to-br from-purple-900/40 to-pink-900/40 backdrop-blur-md border border-purple-500/30"
-                    >
-                      <BadgeComponent
-                        type={mapBadgeTypeToComponent(badge.badge_type)}
-                        earned={true}
-                        size="md"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-semibold text-white truncate">{badge.name}</h4>
-                        <p className="text-xs text-gray-300 line-clamp-2">{badge.description}</p>
-                        {badge.earned_at && (
-                          <p className="text-xs text-purple-400 mt-1">
-                            Earned {new Date(badge.earned_at).toLocaleDateString()}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-            
-            {/* Available Badges Section */}
-            {dashboardData.badges.available_badges.length > 0 && (
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-gray-400">Available Badges</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {dashboardData.badges.available_badges.slice(0, 6).map((badge) => (
-                    <div
-                      key={badge.id}
-                      className="flex items-center gap-4 p-4 rounded-lg bg-gray-900/40 backdrop-blur-md border border-gray-700/50"
-                    >
-                      <BadgeComponent
-                        type={mapBadgeTypeToComponent(badge.badge_type)}
-                        earned={false}
-                        size="md"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-semibold text-white truncate">{badge.name}</h4>
-                        <p className="text-xs text-gray-400 line-clamp-2">{badge.description}</p>
-                        {badge.progress !== undefined && badge.progress !== null && (
-                          <div className="mt-2">
-                            <div className="flex items-center justify-between text-xs text-gray-400 mb-1">
-                              <span>Progress</span>
-                              <span>{Math.round(badge.progress)}%</span>
-                            </div>
-                            <div className="w-full bg-gray-700 rounded-full h-1.5">
-                              <div
-                                className="bg-gradient-to-r from-purple-500 to-pink-500 h-1.5 rounded-full transition-all duration-500"
-                                style={{ width: `${Math.min(badge.progress, 100)}%` }}
-                              />
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                {dashboardData.badges.available_badges.length > 6 && (
-                  <div className="text-center">
-                    <Button
-                      variant="ghost"
-                      onClick={() => navigate(lang ? `/${lang}/progress` : "/progress")}
-                      className="text-gray-400 hover:text-white"
-                    >
-                      View all {dashboardData.badges.available_badges.length - 6} more badges
-                    </Button>
-                  </div>
-                )}
-              </div>
-            )}
-          </Card>
 
           {/* Lessons - Still hardcoded (Phase 3 enhancement) */}
           <div className="space-y-4 relative">
@@ -419,6 +346,96 @@ export default function Dashboard() {
               </div>
             </Card>
           </div>
+            </TabsContent>
+
+            {/* Leaderboard Tab */}
+            <TabsContent value="leaderboard" className="mt-6">
+              <Leaderboard limit={100} />
+            </TabsContent>
+
+            {/* Achievements Tab */}
+            <TabsContent value="achievements" className="space-y-6 mt-6">
+              <Card className="p-6 space-y-6 bg-white/5 backdrop-blur-md border border-white/10">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-2xl font-bold text-white">
+                    Your Achievements
+                  </h2>
+                  <span className="text-sm text-gray-300 bg-white/10 px-3 py-1 rounded-full">
+                    {dashboardData.badges.total_earned}/{dashboardData.badges.total_available} Earned
+                  </span>
+                </div>
+                
+                {/* Earned Badges Section */}
+                {dashboardData.badges.earned_badges.length > 0 && (
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold text-purple-400">Earned Badges</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {dashboardData.badges.earned_badges.map((badge) => (
+                        <div
+                          key={badge.id}
+                          className="flex items-center gap-4 p-4 rounded-lg bg-gradient-to-br from-purple-900/40 to-pink-900/40 backdrop-blur-md border border-purple-500/30"
+                        >
+                          <BadgeComponent
+                            type={mapBadgeTypeToComponent(badge.badge_type)}
+                            earned={true}
+                            size="md"
+                          />
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-semibold text-white truncate">{badge.name}</h4>
+                            <p className="text-xs text-gray-300 line-clamp-2">{badge.description}</p>
+                            {badge.earned_at && (
+                              <p className="text-xs text-purple-400 mt-1">
+                                Earned {new Date(badge.earned_at).toLocaleDateString()}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                {/* Available Badges Section */}
+                {dashboardData.badges.available_badges.length > 0 && (
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold text-gray-400">Available Badges</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {dashboardData.badges.available_badges.map((badge) => (
+                        <div
+                          key={badge.id}
+                          className="flex items-center gap-4 p-4 rounded-lg bg-gray-900/40 backdrop-blur-md border border-gray-700/50"
+                        >
+                          <BadgeComponent
+                            type={mapBadgeTypeToComponent(badge.badge_type)}
+                            earned={false}
+                            size="md"
+                          />
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-semibold text-white truncate">{badge.name}</h4>
+                            <p className="text-xs text-gray-400 line-clamp-2">{badge.description}</p>
+                            {badge.progress !== undefined && badge.progress !== null && (
+                              <div className="mt-2">
+                                <div className="flex items-center justify-between text-xs text-gray-400 mb-1">
+                                  <span>Progress</span>
+                                  <span>{Math.round(badge.progress)}%</span>
+                                </div>
+                                <div className="w-full bg-gray-700 rounded-full h-1.5">
+                                  <div
+                                    className="bg-gradient-to-r from-purple-500 to-pink-500 h-1.5 rounded-full transition-all duration-500"
+                                    style={{ width: `${Math.min(badge.progress, 100)}%` }}
+                                  />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </Card>
+            </TabsContent>
+          </Tabs>
         </main>
       </div>
     </div>
