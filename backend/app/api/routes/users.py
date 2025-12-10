@@ -239,23 +239,3 @@ async def get_user_by_id(user_id: str):
         )
     
     return UserResponse(**user)
-async def update_user(user_id: int, user: UserUpdate):
-    """Update an existing user"""
-    updated_user = await user_service.update_user(user_id, user)
-    if not updated_user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"User with id {user_id} not found"
-        )
-    return updated_user
-
-
-@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_user(user_id: int):
-    """Delete a user"""
-    success = await user_service.delete_user(user_id)
-    if not success:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"User with id {user_id} not found"
-        )
