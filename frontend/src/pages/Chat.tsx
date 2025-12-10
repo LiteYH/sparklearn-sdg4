@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { UserButton } from "@clerk/clerk-react";
 import { ArrowLeft, Send, Bot, User } from "lucide-react";
 import Galaxy from "@/components/Galaxy";
 
@@ -77,24 +78,33 @@ export default function Chat() {
         {/* Header */}
         <header className="border-b border-white/10 bg-black/30 backdrop-blur-md">
           <div className="container mx-auto px-4 py-4">
-            <div className="flex items-center gap-4">
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                onClick={() => navigate("/dashboard")}
-                className="hover:bg-white/10 text-white"
-              >
-                <ArrowLeft size={20} />
-              </Button>
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-                  <Bot size={20} className="text-white" />
-                </div>
-                <div>
-                  <h1 className="text-xl font-bold text-white">AI Tutor</h1>
-                  <p className="text-sm text-gray-400">Always here to help</p>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={() => navigate("/dashboard")}
+                  className="hover:bg-white/10 text-white"
+                >
+                  <ArrowLeft size={20} />
+                </Button>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                    <Bot size={20} className="text-white" />
+                  </div>
+                  <div>
+                    <h1 className="text-xl font-bold text-white">AI Tutor</h1>
+                    <p className="text-sm text-gray-400">Always here to help</p>
+                  </div>
                 </div>
               </div>
+              <UserButton 
+                appearance={{
+                  elements: {
+                    avatarBox: "w-10 h-10"
+                  }
+                }}
+              />
             </div>
           </div>
         </header>

@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
+import { UserButton } from "@clerk/clerk-react";
 import { ArrowLeft } from "lucide-react";
 import Galaxy from "@/components/Galaxy";
 
@@ -100,6 +101,13 @@ export default function Quiz() {
                 </div>
                 <Progress value={progress} className="h-2 bg-gray-800" />
               </div>
+              <UserButton 
+                appearance={{
+                  elements: {
+                    avatarBox: "w-10 h-10"
+                  }
+                }}
+              />
             </div>
           </div>
         </header>

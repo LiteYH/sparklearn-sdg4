@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { BadgeComponent } from "@/components/Badge";
 import { ProgressBar } from "@/components/ProgressBar";
+import { UserButton } from "@clerk/clerk-react";
 import { ArrowLeft, TrendingUp, Calendar, Award } from "lucide-react";
 import Galaxy from "@/components/Galaxy";
 
@@ -56,16 +57,25 @@ export default function Progress() {
         {/* Header */}
         <header className="border-b border-white/10 bg-black/30 backdrop-blur-md sticky top-0 z-20">
           <div className="container mx-auto px-4 py-4">
-            <div className="flex items-center gap-4">
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                onClick={() => navigate("/dashboard")}
-                className="hover:bg-white/10 text-white"
-              >
-                <ArrowLeft size={20} />
-              </Button>
-              <h1 className="text-xl font-bold text-white">Your Progress</h1>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={() => navigate("/dashboard")}
+                  className="hover:bg-white/10 text-white"
+                >
+                  <ArrowLeft size={20} />
+                </Button>
+                <h1 className="text-xl font-bold text-white">Your Progress</h1>
+              </div>
+              <UserButton 
+                appearance={{
+                  elements: {
+                    avatarBox: "w-10 h-10"
+                  }
+                }}
+              />
             </div>
           </div>
         </header>

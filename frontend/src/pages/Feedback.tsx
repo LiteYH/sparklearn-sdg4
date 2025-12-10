@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { UserButton } from "@clerk/clerk-react";
 import { CheckCircle2, XCircle, Trophy, ArrowRight } from "lucide-react";
 import Galaxy from "@/components/Galaxy";
 
@@ -28,6 +29,17 @@ export default function Feedback() {
           saturation={0.0}
           hueShift={240}
           transparent={false}
+        />
+      </div>
+
+      {/* User Button - Fixed top right */}
+      <div className="fixed top-4 right-4 z-30">
+        <UserButton 
+          appearance={{
+            elements: {
+              avatarBox: "w-10 h-10"
+            }
+          }}
         />
       </div>
 

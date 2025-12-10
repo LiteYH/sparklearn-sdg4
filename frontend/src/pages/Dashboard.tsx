@@ -7,6 +7,7 @@ import { ProgressBar } from "@/components/ProgressBar";
 import Galaxy from "@/components/Galaxy";
 import BubbleMenu from "@/components/BubbleMenu";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { UserButton } from "@clerk/clerk-react";
 import { BookOpen, Trophy, Flame, MessageCircle, BarChart3, GraduationCap } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -103,7 +104,7 @@ export default function Dashboard() {
                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
                   <BookOpen size={20} className="text-white" />
                 </div>
-                <h1 className="text-xl font-bold text-white">Study App</h1>
+                <h1 className="text-xl font-bold text-white">Learn4All</h1>
               </div>
               <div className="flex items-center gap-4">
                 <Button 
@@ -123,6 +124,13 @@ export default function Dashboard() {
                   <BarChart3 size={20} />
                 </Button>
                 <LanguageSwitcher />
+                <UserButton 
+                  appearance={{
+                    elements: {
+                      avatarBox: "w-10 h-10"
+                    }
+                  }}
+                />
               </div>
             </div>
           </div>
