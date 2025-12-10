@@ -17,13 +17,13 @@ export const Leaderboard = ({ limit = 50 }: LeaderboardProps) => {
   const getRankIcon = (rank: number) => {
     switch (rank) {
       case 1:
-        return <Crown className="text-yellow-400" size={24} />;
+        return <Crown className="text-black" size={28} />;
       case 2:
-        return <Trophy className="text-gray-300" size={24} />;
+        return <Trophy className="text-black" size={28} />;
       case 3:
-        return <Medal className="text-amber-600" size={24} />;
+        return <Medal className="text-black" size={28} />;
       default:
-        return <Award className="text-gray-400" size={20} />;
+        return <Award className="text-black" size={24} />;
     }
   };
 
@@ -153,41 +153,41 @@ export const Leaderboard = ({ limit = 50 }: LeaderboardProps) => {
 
               {/* User Info */}
               <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-white text-lg truncate">{entry.username}</h3>
-                <div className="flex items-center gap-4 text-sm text-gray-300 mt-1">
-                  <div className="flex items-center gap-1">
-                    <Trophy size={14} />
+                <h3 className="font-black text-black text-lg truncate uppercase">{entry.username}</h3>
+                <div className="flex items-center gap-4 text-sm text-black font-bold mt-1 flex-wrap">
+                  <div className="flex items-center gap-1 bg-white border-2 border-black px-2 py-1 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                    <Trophy size={14} className="text-black" />
                     <span>{entry.total_points} pts</span>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <TrendingUp size={14} />
-                    <span>{entry.current_streak} day streak</span>
+                  <div className="flex items-center gap-1 bg-white border-2 border-black px-2 py-1 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                    <TrendingUp size={14} className="text-black" />
+                    <span>{entry.current_streak} day</span>
                   </div>
-                  <div>
-                    <span>{entry.total_quizzes} quizzes</span>
+                  <div className="bg-white border-2 border-black px-2 py-1 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                    <span>{entry.total_quizzes} quiz</span>
                   </div>
-                  <div>
-                    <span>{entry.average_accuracy.toFixed(1)}% accuracy</span>
+                  <div className="bg-white border-2 border-black px-2 py-1 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                    <span>{entry.average_accuracy.toFixed(1)}%</span>
                   </div>
                 </div>
               </div>
 
               {/* Badges */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 {entry.badges.slice(0, 3).map((badge) => (
-                  <div key={badge.id} className="relative group">
+                  <div key={badge.id} className="relative group bg-white border-3 border-black p-1 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
                     <BadgeComponent
                       type={mapBadgeTypeToComponent(badge.badge_type)}
                       earned={true}
                       size="sm"
                     />
-                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-black/90 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-black text-white text-xs font-bold uppercase border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
                       {badge.name}
                     </div>
                   </div>
                 ))}
                 {entry.badges.length > 3 && (
-                  <div className="text-xs text-gray-400 bg-white/10 px-2 py-1 rounded">
+                  <div className="text-xs text-black font-black bg-yellow-300 border-3 border-black px-3 py-2 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] uppercase">
                     +{entry.badges.length - 3}
                   </div>
                 )}
