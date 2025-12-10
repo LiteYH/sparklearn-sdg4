@@ -82,16 +82,48 @@ export type BadgeComponentType = 'star' | 'trophy' | 'streak' | 'book' | 'lightb
 
 /**
  * Maps backend badge_type to frontend component type
+ * with specific icons for different badge categories
  */
 export const mapBadgeTypeToComponent = (badgeType: string): BadgeComponentType => {
   const mapping: Record<string, BadgeComponentType> = {
-    'streak': 'streak',
-    'accuracy': 'trophy',
-    'completion': 'star',
-    'milestone': 'crown',
+    'streak': 'streak',      // Flame icon for streak badges
+    'accuracy': 'trophy',    // Trophy icon for accuracy badges
+    'completion': 'star',    // Star icon for completion badges
+    'milestone': 'crown',    // Crown icon for milestone badges
   };
   
   return mapping[badgeType] || 'star';
+};
+
+/**
+ * Maps specific badge names to appropriate component types
+ * This provides more granular control for specific badges
+ */
+export const mapBadgeNameToComponent = (badgeName: string): BadgeComponentType => {
+  // Normalize badge name for comparison
+  const normalized = badgeName.toLowerCase();
+  
+  // Specific mappings based on badge names from database
+  if (normalized.includes('streak') || normalized.includes('warrior') || normalized.includes('master')) {
+    return 'streak';
+  }
+  if (normalized.includes('perfect') || normalized.includes('sharp') || normalized.includes('consistency')) {
+    return 'trophy';
+  }
+  if (normalized.includes('quiz') || normalized.includes('first') || normalized.includes('enthusiast')) {
+    return 'star';
+  }
+  if (normalized.includes('point') || normalized.includes('legend') || normalized.includes('pioneer') || normalized.includes('prodigy')) {
+    return 'crown';
+  }
+  if (normalized.includes('book') || normalized.includes('read')) {
+    return 'book';
+  }
+  if (normalized.includes('genius') || normalized.includes('smart') || normalized.includes('brain')) {
+    return 'lightbulb';
+  }
+  
+  return 'star'; // Default fallback
 };
 
 /**
