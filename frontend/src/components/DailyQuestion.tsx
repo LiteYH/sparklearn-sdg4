@@ -114,20 +114,20 @@ export default function DailyQuestion() {
   // Show loading state while fetching question
   if (loading && !question) {
     return (
-      <Card className="bg-gray-900/50 border-purple-500/30 backdrop-blur">
+      <Card className="bg-purple-300 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-white">
-            <Sparkles className="h-5 w-5 text-purple-400" />
-            Daily Math Challenge
+          <CardTitle className="flex items-center gap-2 text-black">
+            <Sparkles className="h-6 w-6 text-black" />
+            <span className="font-black uppercase">Daily Math Challenge</span>
           </CardTitle>
-          <CardDescription className="text-gray-400">
+          <CardDescription className="text-black font-bold">
             Generating your personalized question...
           </CardDescription>
         </CardHeader>
         <CardContent className="flex justify-center py-8">
           <div className="flex flex-col items-center gap-3">
-            <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
-            <p className="text-sm text-gray-400">Creating question based on your learning progress...</p>
+            <Loader2 className="h-10 w-10 animate-spin text-black" />
+            <p className="text-sm text-black font-bold">Creating question based on your learning progress...</p>
           </div>
         </CardContent>
       </Card>
@@ -137,20 +137,20 @@ export default function DailyQuestion() {
   // Show error state
   if (error && !question) {
     return (
-      <Card className="bg-gray-900/50 border-red-500/30 backdrop-blur">
+      <Card className="bg-red-300 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-white">
-            <XCircle className="h-5 w-5 text-red-400" />
-            Error Loading Question
+          <CardTitle className="flex items-center gap-2 text-black">
+            <XCircle className="h-6 w-6 text-black" />
+            <span className="font-black uppercase">Error Loading Question</span>
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <Alert variant="destructive">
+          <Alert className="bg-white border-4 border-black font-bold text-black mb-4">
             <AlertDescription>{error}</AlertDescription>
           </Alert>
           <Button
             onClick={fetchDailyQuestion}
-            className="w-full mt-4 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
+            className="w-full bg-black text-white font-black uppercase border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-gray-800"
           >
             Try Again
           </Button>
@@ -165,36 +165,37 @@ export default function DailyQuestion() {
 
   if (question.completed) {
     return (
-      <Card className="bg-gray-900/50 border-green-500/30 backdrop-blur">
+      <Card className="bg-green-300 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-white">
-            <CheckCircle2 className="h-5 w-5 text-green-400" />
-            Daily Challenge Complete!
+          <CardTitle className="flex items-center gap-2 text-black">
+            <CheckCircle2 className="h-6 w-6 text-black" />
+            <span className="font-black uppercase">Daily Challenge Complete!</span>
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <MathText className="text-gray-300">{question.question_text}</MathText>
-          <p className="text-gray-400 mt-4">Come back tomorrow for a new challenge!</p>
+          <MathText className="text-black font-bold text-lg">{question.question_text}</MathText>
+          <p className="text-black font-bold mt-4">Come back tomorrow for a new challenge!</p>
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <Card className="bg-gray-900/50 border-purple-500/30 backdrop-blur">
+    <Card className="bg-purple-300 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] transform rotate-1">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-white">
-          <Sparkles className="h-5 w-5 text-purple-400" />
-          Daily Math Integration Challenge
+        <CardTitle className="flex items-center gap-2 text-black">
+          <Sparkles className="h-6 w-6 text-black" />
+          <span className="font-black uppercase">Daily Math Challenge</span>
         </CardTitle>
-        <CardDescription className="text-gray-400">
+        <CardDescription className="text-black font-bold text-base">
           {question.topic} • {question.difficulty.charAt(0).toUpperCase() + question.difficulty.slice(1)}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Question */}
-        <div className="p-4 bg-gray-800/50 rounded-lg">
-          <MathText className="text-lg text-gray-100 leading-relaxed">
+        <div className="p-6 bg-white border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+          <h3 className="font-black text-black uppercase text-sm mb-2">Evaluate</h3>
+          <MathText className="text-2xl text-black leading-relaxed font-bold">
             {question.question_text}
           </MathText>
         </div>
@@ -202,12 +203,12 @@ export default function DailyQuestion() {
         {/* Answer Input */}
         {!result && (
           <div className="space-y-2">
-            <label className="text-sm text-gray-400">Your Answer:</label>
+            <label className="text-sm text-black font-black uppercase">Your Answer:</label>
             <Input
               value={userAnswer}
               onChange={(e) => setUserAnswer(e.target.value)}
               placeholder="Enter your answer..."
-              className="bg-gray-800 border-gray-700 text-white"
+              className="bg-white border-4 border-black text-black placeholder:text-gray-500 font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
               disabled={loading}
             />
           </div>
@@ -215,55 +216,61 @@ export default function DailyQuestion() {
 
         {/* Result */}
         {result && (
-          <Alert className={result.is_correct ? "bg-green-900/20 border-green-500/30" : "bg-red-900/20 border-red-500/30"}>
-            <div className="flex items-start gap-2">
+          <div className={`p-6 border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] ${
+            result.is_correct ? "bg-green-300" : "bg-red-300"
+          }`}>
+            <div className="flex items-start gap-3">
               {result.is_correct ? (
-                <CheckCircle2 className="h-5 w-5 text-green-400 mt-0.5" />
+                <CheckCircle2 className="h-7 w-7 text-black flex-shrink-0" />
               ) : (
-                <XCircle className="h-5 w-5 text-red-400 mt-0.5" />
+                <XCircle className="h-7 w-7 text-black flex-shrink-0" />
               )}
-              <div className="flex-1">
-                <AlertDescription className="text-white">
-                  {result.is_correct ? (
-                    <>
-                      <p className="font-semibold">Correct! 🎉</p>
-                      <p className="text-sm text-gray-300 mt-1">
-                        You earned {result.points_earned} points!
-                        {result.streak_updated && " Your streak has been updated!"}
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <p className="font-semibold">Not quite right</p>
-                      <p className="text-sm text-gray-300 mt-1">
+              <div className="flex-1 space-y-3">
+                {result.is_correct ? (
+                  <>
+                    <p className="font-black text-2xl text-black uppercase">Correct! 🎉</p>
+                    <p className="text-black font-bold text-lg">
+                      You earned {result.points_earned} points!
+                      {result.streak_updated && " Your streak has been updated!"}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-black text-2xl text-black uppercase">Not Quite Right</p>
+                    <div className="space-y-2 font-bold text-black">
+                      <p>
                         Your answer: <MathText className="inline">{result.user_answer}</MathText>
                       </p>
-                      <p className="text-sm text-gray-300">
+                      <p>
                         Correct answer: <MathText className="inline">{result.correct_answer}</MathText>
                       </p>
-                    </>
-                  )}
-                  {/* AI Feedback */}
-                  {result.ai_feedback && (
-                    <div className="mt-3 pt-3 border-t border-gray-600/30">
-                      <p className="text-xs font-semibold text-purple-400 mb-1">AI Teacher Feedback:</p>
-                      <MathText className="text-sm text-gray-200 italic">{result.ai_feedback}</MathText>
                     </div>
-                  )}
-                </AlertDescription>
+                  </>
+                )}
+                
+                {/* AI Feedback */}
+                {result.ai_feedback && (
+                  <div className="mt-4 pt-4 border-t-4 border-black">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Brain className="h-5 w-5 text-black" />
+                      <p className="font-black text-black uppercase text-sm">AI Teacher Feedback:</p>
+                    </div>
+                    <MathText className="text-black font-bold">{result.ai_feedback}</MathText>
+                  </div>
+                )}
               </div>
             </div>
-          </Alert>
+          </div>
         )}
 
         {/* Solution Steps */}
         {showSolution && result && result.solution_steps.length > 0 && (
-          <div className="space-y-2 p-4 bg-gray-800/30 rounded-lg">
-            <h4 className="font-semibold text-white flex items-center gap-2">
-              <Brain className="h-4 w-4 text-purple-400" />
+          <div className="space-y-2 p-4 bg-blue-300 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+            <h4 className="font-black text-black flex items-center gap-2 uppercase">
+              <Brain className="h-5 w-5 text-black" />
               Solution Steps:
             </h4>
-            <ol className="list-decimal list-inside space-y-2 text-gray-300 text-sm">
+            <ol className="list-decimal list-inside space-y-2 text-black text-sm font-bold">
               {result.solution_steps.map((step, idx) => (
                 <li key={idx} className="ml-2">
                   <MathText className="inline">{step}</MathText>
@@ -271,16 +278,16 @@ export default function DailyQuestion() {
               ))}
             </ol>
             {result.explanation && (
-              <MathText className="text-sm text-gray-400 mt-3 italic">{result.explanation}</MathText>
+              <MathText className="text-sm text-black mt-3 font-bold">{result.explanation}</MathText>
             )}
           </div>
         )}
 
         {/* Common Mistakes */}
         {question.common_mistakes.length > 0 && (
-          <div className="p-4 bg-yellow-900/10 border border-yellow-500/20 rounded-lg">
-            <h4 className="font-semibold text-yellow-400 text-sm mb-2">Common Mistakes to Avoid:</h4>
-            <ul className="list-disc list-inside space-y-1 text-gray-300 text-sm">
+          <div className="p-4 bg-yellow-300 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+            <h4 className="font-black text-black text-sm mb-2 uppercase">Common Mistakes to Avoid:</h4>
+            <ul className="list-disc list-inside space-y-1 text-black text-sm font-bold">
               {question.common_mistakes.map((mistake, idx) => (
                 <li key={idx}>
                   <MathText className="inline">{mistake}</MathText>
@@ -301,11 +308,11 @@ export default function DailyQuestion() {
           <Button
             onClick={submitAnswer}
             disabled={loading || !userAnswer.trim()}
-            className="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
+            className="flex-1 bg-green-400 hover:bg-green-300 text-black font-black uppercase border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                 Submitting...
               </>
             ) : (
@@ -320,7 +327,7 @@ export default function DailyQuestion() {
               setResult(null);
               setShowSolution(false);
             }}
-            className="flex-1 bg-gray-700 hover:bg-gray-600"
+            className="flex-1 bg-red-400 hover:bg-red-300 text-black font-black uppercase border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
           >
             Close
           </Button>

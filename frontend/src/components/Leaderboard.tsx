@@ -42,11 +42,11 @@ export const Leaderboard = ({ limit = 50 }: LeaderboardProps) => {
 
   if (isLoading) {
     return (
-      <Card className="p-6 bg-white/5 backdrop-blur-md border border-white/10">
+      <Card className="p-6 bg-cyan-300 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
         <div className="space-y-4">
-          <div className="h-8 bg-white/10 rounded animate-pulse"></div>
+          <div className="h-8 bg-black/20 animate-pulse"></div>
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-20 bg-white/10 rounded animate-pulse"></div>
+            <div key={i} className="h-20 bg-black/20 animate-pulse border-2 border-black"></div>
           ))}
         </div>
       </Card>
@@ -55,10 +55,10 @@ export const Leaderboard = ({ limit = 50 }: LeaderboardProps) => {
 
   if (isError || !leaderboardData) {
     return (
-      <Card className="p-6 bg-white/5 backdrop-blur-md border border-white/10">
+      <Card className="p-6 bg-red-300 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
         <div className="text-center space-y-4">
-          <p className="text-red-400">Failed to load leaderboard</p>
-          <Button onClick={() => refetch()} variant="outline">
+          <p className="text-black font-black text-lg uppercase">Failed to load leaderboard</p>
+          <Button onClick={() => refetch()} className="bg-black text-white border-4 border-black font-black uppercase hover:bg-gray-800 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
             Retry
           </Button>
         </div>
@@ -67,14 +67,16 @@ export const Leaderboard = ({ limit = 50 }: LeaderboardProps) => {
   }
 
   return (
-    <Card className="p-6 space-y-6 bg-white/5 backdrop-blur-md border border-white/10">
+    <Card className="p-6 space-y-6 bg-pink-300 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-3">
-          <Trophy className="text-yellow-400" size={32} />
+          <div className="p-2 bg-yellow-400 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+            <Trophy className="text-black" size={32} />
+          </div>
           <div>
-            <h2 className="text-2xl font-bold text-white">Leaderboard</h2>
-            <p className="text-sm text-gray-300">
+            <h2 className="text-3xl font-black text-black uppercase">Leaderboard</h2>
+            <p className="text-sm text-black font-bold">
               {leaderboardData.total_users} total learners
             </p>
           </div>
@@ -84,25 +86,22 @@ export const Leaderboard = ({ limit = 50 }: LeaderboardProps) => {
         <div className="flex gap-2">
           <Button
             onClick={() => setTimeframe("all_time")}
-            variant={timeframe === "all_time" ? "default" : "outline"}
             size="sm"
-            className={timeframe === "all_time" ? "bg-purple-600 hover:bg-purple-700" : ""}
+            className={timeframe === "all_time" ? "bg-black text-white border-4 border-black font-black uppercase shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]" : "bg-white text-black border-4 border-black font-black uppercase shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:bg-gray-200"}
           >
             All Time
           </Button>
           <Button
             onClick={() => setTimeframe("this_month")}
-            variant={timeframe === "this_month" ? "default" : "outline"}
             size="sm"
-            className={timeframe === "this_month" ? "bg-purple-600 hover:bg-purple-700" : ""}
+            className={timeframe === "this_month" ? "bg-black text-white border-4 border-black font-black uppercase shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]" : "bg-white text-black border-4 border-black font-black uppercase shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:bg-gray-200"}
           >
             This Month
           </Button>
           <Button
             onClick={() => setTimeframe("this_week")}
-            variant={timeframe === "this_week" ? "default" : "outline"}
             size="sm"
-            className={timeframe === "this_week" ? "bg-purple-600 hover:bg-purple-700" : ""}
+            className={timeframe === "this_week" ? "bg-black text-white border-4 border-black font-black uppercase shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]" : "bg-white text-black border-4 border-black font-black uppercase shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:bg-gray-200"}
           >
             This Week
           </Button>
@@ -111,18 +110,18 @@ export const Leaderboard = ({ limit = 50 }: LeaderboardProps) => {
 
       {/* Current User Rank */}
       {leaderboardData.current_user_rank && (
-        <Card className="p-4 bg-gradient-to-r from-blue-900/40 to-purple-900/40 border border-blue-500/30">
+        <Card className="p-4 bg-blue-400 border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transform -rotate-1">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <TrendingUp className="text-blue-400" size={24} />
+              <TrendingUp className="text-black" size={28} />
               <div>
-                <p className="text-sm text-gray-300">Your Rank</p>
-                <p className="text-2xl font-bold text-white">#{leaderboardData.current_user_rank}</p>
+                <p className="text-sm text-black font-bold uppercase">Your Rank</p>
+                <p className="text-3xl font-black text-black">#{leaderboardData.current_user_rank}</p>
               </div>
             </div>
             <div className="text-right">
-              <p className="text-sm text-gray-300">Top</p>
-              <p className="text-xl font-bold text-blue-400">
+              <p className="text-sm text-black font-bold uppercase">Top</p>
+              <p className="text-2xl font-black text-black">
                 {Math.round(((leaderboardData.total_users - leaderboardData.current_user_rank) / leaderboardData.total_users) * 100)}%
               </p>
             </div>
@@ -135,7 +134,12 @@ export const Leaderboard = ({ limit = 50 }: LeaderboardProps) => {
         {leaderboardData.entries.map((entry) => (
           <Card
             key={entry.user_id}
-            className={`p-4 bg-gradient-to-br ${getRankColor(entry.rank)} backdrop-blur-md hover:scale-[1.02] transition-transform`}
+            className={`p-4 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-2px] transition-all ${
+              entry.rank === 1 ? "bg-yellow-300" :
+              entry.rank === 2 ? "bg-gray-300" :
+              entry.rank === 3 ? "bg-orange-300" :
+              "bg-white"
+            }`}
           >
             <div className="flex items-center gap-4">
               {/* Rank */}

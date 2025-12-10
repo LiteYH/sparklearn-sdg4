@@ -5,7 +5,6 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { UserButton } from "@clerk/clerk-react";
 import { ArrowLeft, Send, Bot, User } from "lucide-react";
-import Galaxy from "@/components/Galaxy";
 
 interface Message {
   id: number;
@@ -59,49 +58,35 @@ export default function Chat() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white relative overflow-hidden flex flex-col">
-      {/* Galaxy Background */}
-      <div className="fixed inset-0 z-0">
-        <Galaxy 
-          mouseRepulsion={true}
-          mouseInteraction={true}
-          density={1.2}
-          glowIntensity={0.5}
-          saturation={0.0}
-          hueShift={240}
-          transparent={false}
-        />
-      </div>
-
-      {/* Content Overlay */}
-      <div className="relative z-10 flex flex-col min-h-screen">
-        {/* Header */}
-        <header className="border-b border-white/10 bg-black/30 backdrop-blur-md">
+    <div className="min-h-screen bg-yellow-50 flex flex-col">
+      {/* Content */}
+      <div className="flex flex-col min-h-screen">
+        {/* Header - Neo Brutalism */}
+        <header className="border-b-4 border-black bg-white shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
           <div className="container mx-auto px-4 py-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  onClick={() => navigate("/dashboard")}
-                  className="hover:bg-white/10 text-white"
+                <Button
+                  size="icon"
+                  onClick={() => navigate(-1)}
+                  className="bg-cyan-400 hover:bg-cyan-300 text-black border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
                 >
                   <ArrowLeft size={20} />
                 </Button>
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-                    <Bot size={20} className="text-white" />
+                  <div className="w-12 h-12 bg-purple-400 border-4 border-black flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                    <Bot size={24} className="text-black" />
                   </div>
                   <div>
-                    <h1 className="text-xl font-bold text-white">AI Tutor</h1>
-                    <p className="text-sm text-gray-400">Always here to help</p>
+                    <h1 className="text-2xl font-black text-black uppercase">AI Tutor</h1>
+                    <p className="text-sm text-black font-bold">Always here to help</p>
                   </div>
                 </div>
               </div>
               <UserButton 
                 appearance={{
                   elements: {
-                    avatarBox: "w-10 h-10"
+                    avatarBox: "w-10 h-10 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
                   }
                 }}
               />
@@ -120,33 +105,29 @@ export default function Chat() {
                 }`}
               >
                 <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
+                  className={`w-12 h-12 flex items-center justify-center flex-shrink-0 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] ${
                     message.sender === "user"
-                      ? "bg-gradient-to-br from-purple-600 to-pink-600"
-                      : "bg-gradient-to-br from-purple-500 to-pink-500"
+                      ? "bg-pink-400"
+                      : "bg-purple-400"
                   }`}
                 >
                   {message.sender === "user" ? (
-                    <User size={20} className="text-white" />
+                    <User size={24} className="text-black" />
                   ) : (
-                    <Bot size={20} className="text-white" />
+                    <Bot size={24} className="text-black" />
                   )}
                 </div>
 
                 <Card
-                  className={`max-w-[80%] p-4 ${
+                  className={`max-w-[80%] p-4 border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] ${
                     message.sender === "user"
-                      ? "bg-gradient-to-br from-purple-600 to-pink-600 text-white border-purple-500/30"
-                      : "bg-gray-900/60 backdrop-blur-md border-gray-700/50 text-white"
+                      ? "bg-pink-400 text-black"
+                      : "bg-white text-black"
                   }`}
                 >
-                  <p className="text-sm leading-relaxed">{message.text}</p>
+                  <p className="text-sm leading-relaxed font-bold">{message.text}</p>
                   <p
-                    className={`text-xs mt-2 ${
-                      message.sender === "user"
-                        ? "text-white/70"
-                        : "text-gray-400"
-                    }`}
+                    className="text-xs mt-2 font-bold"
                   >
                     {message.timestamp.toLocaleTimeString([], {
                       hour: "2-digit",
@@ -159,24 +140,24 @@ export default function Chat() {
           </div>
         </div>
 
-        {/* Input */}
-        <div className="border-t border-white/10 bg-black/30 backdrop-blur-md">
+        {/* Input - Neo Brutalism */}
+        <div className="border-t-4 border-black bg-white shadow-[0_-8px_0px_0px_rgba(0,0,0,1)]">
           <div className="container mx-auto px-4 py-4">
-            <div className="max-w-4xl mx-auto flex gap-2">
+            <div className="max-w-4xl mx-auto flex gap-3">
               <Input
                 placeholder="Ask me anything about your lessons..."
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyPress={handleKeyPress}
-                className="flex-1 h-12 bg-gray-900/60 border-gray-700/50 text-white placeholder:text-gray-400 focus:border-purple-500/50"
+                className="flex-1 h-14 bg-white border-4 border-black text-black placeholder:text-gray-600 font-bold shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
               />
               <Button
                 size="icon"
-                className="h-12 w-12 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
+                className="h-14 w-14 bg-green-400 hover:bg-green-300 text-black border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] transition-all disabled:opacity-50"
                 onClick={handleSend}
                 disabled={!inputValue.trim()}
               >
-                <Send size={20} />
+                <Send size={24} />
               </Button>
             </div>
           </div>

@@ -235,7 +235,7 @@ class DailyQuestionService:
         with structured output via response_format.
         
         Args:
-            user_id: The user's internal ID
+            user_id: The user's internal ID (UUID format)
             
         Returns:
             Dict containing the generated question with metadata
@@ -243,20 +243,38 @@ class DailyQuestionService:
         # Initialize model
         self._initialize_model()
         
+        # Validate user_id is a valid UUID
+        import uuid
+        try:
+            uuid.UUID(user_id)
+        except (ValueError, AttributeError) as e:
+            raise ValueError(f"Invalid user_id format. Must be a valid UUID. Got: {user_id}")
+        
         # Get user context data by invoking the tools directly
-        personalization_data = self.get_user_personalization.invoke({"user_id": user_id})
-        preferences_data = self.get_user_preferences.invoke({"user_id": user_id})
-        performance_data = self.get_recent_quiz_performance.invoke({"user_id": user_id})
+        try:
+            personalization_data = self.get_user_personalization.invoke({"user_id": user_id})
+            preferences_data = self.get_user_preferences.invoke({"user_id": user_id})
+            performance_data = self.get_recent_quiz_performance.invoke({"user_id": user_id})
+        except Exception as e:
+            print(f"Error fetching user context: {e}")
+            raise Exception(f"Failed to fetch user context: {str(e)}")
         
         # Parse the JSON strings
-        personalization = json.loads(personalization_data)
-        preferences = json.loads(preferences_data)
-        performance = json.loads(performance_data)
+        try:
+            personalization = json.loads(personalization_data)
+            preferences = json.loads(preferences_data)
+            performance = json.loads(performance_data)
+        except json.JSONDecodeError as e:
+            print(f"Error parsing user context JSON: {e}")
+            raise Exception(f"Failed to parse user context: {str(e)}")
         
         # Create prompt with context
         user_prompt = f"""Generate a personalized daily math integration question for a Malaysian secondary school student (Form 4-5, SPM level).
 
-User Context:
+IMPORTANT: The user_id for this session is: {user_id}
+DO NOT generate or use any other user_id. If you need to call any tools that require user_id, you MUST use exactly: {user_id}
+
+User Context (already fetched for you):
 - Weak areas: {', '.join(personalization.get('weak_areas', [])) or 'None identified yet'}
 - Strong areas: {', '.join(personalization.get('strong_areas', [])) or 'None identified yet'}
 - Recommended difficulty: {personalization.get('recommended_difficulty', 'medium')}
@@ -271,6 +289,7 @@ Guidelines:
 5. Include common mistakes students make
 6. Question should be appropriate for Malaysian SPM curriculum
 7. Use the evaluate_math_expression tool to verify your answer is correct
+8. DO NOT call get_user_personalization, get_user_preferences, or get_recent_quiz_performance - the data is already provided above
 
 Generate ONE comprehensive integration question with accurate answer."""
         
@@ -279,9 +298,9 @@ Generate ONE comprehensive integration question with accurate answer."""
             agent = create_agent(
                 model=self.model,
                 tools=[
-                    self.get_user_personalization,
-                    self.get_user_preferences,
-                    self.get_recent_quiz_performance,
+                    # self.get_user_personalization,
+                    # self.get_user_preferences,
+                    # self.get_recent_quiz_performance,
                     self.evaluate_math_expression
                 ],
                 system_prompt="""You are an expert math educator specializing in integration for Malaysian secondary school students (Form 4-5, ages 16-17).
@@ -301,8 +320,15 @@ IMPORTANT GUIDELINES:
 - Include common mistakes students make to help them avoid errors
 - ALWAYS use the evaluate_math_expression tool to verify your numerical answers are correct
 
+CRITICAL - Tool Usage Rules:
+- The user context data (personalization, preferences, performance) is already provided in the user prompt
+- DO NOT call get_user_personalization, get_user_preferences, or get_recent_quiz_performance tools
+- If you absolutely must call these tools, use ONLY the exact user_id provided in the user prompt
+- NEVER generate fake or example user IDs like "user_123" or "test_user"
+- Only use the evaluate_math_expression tool for mathematical verification
+
 When generating a question:
-1. Consider the user's weak areas and focus on those topics
+1. Use the user context already provided in the prompt
 2. Use the evaluate_math_expression tool to verify your answer
 3. Generate ONE high-quality question with all required fields""",
                 response_format=ToolStrategy(DailyQuestionOutput)
@@ -353,23 +379,43 @@ When generating a question:
         and generates a new one if not.
         
         Args:
-            user_id: The user's internal ID
+            user_id: The user's internal ID (UUID format)
             
         Returns:
-            Dict containing the daily question
+            Dict containing the daily question or completion status
         """
         # Check if user has already done today's daily quiz
         from datetime import date
         today = date.today()
+        today_str = str(today)
         
-        # Check user's last daily quiz date
-        user_response = self.supabase.table("users").select("last_daily_quiz_date").eq("id", user_id).execute()
+        print(f"Checking daily question for user {user_id} on {today_str}")
         
-        if user_response.data and user_response.data[0].get("last_daily_quiz_date") == str(today):
-            return {
-                "message": "You've already completed today's daily question!",
-                "completed": True
-            }
+        # Check user's last daily quiz date from database
+        try:
+            user_response = self.supabase.table("users").select("last_daily_quiz_date").eq("id", user_id).execute()
+            
+            if not user_response.data:
+                print(f"User {user_id} not found in database")
+                raise Exception(f"User not found with id: {user_id}")
+            
+            last_quiz_date = user_response.data[0].get("last_daily_quiz_date")
+            print(f"User's last daily quiz date: {last_quiz_date}, Today: {today_str}")
+            
+            # Check if user already completed today's question
+            if last_quiz_date == today_str:
+                print(f"User {user_id} already completed today's question")
+                return {
+                    "message": "You've already completed today's daily question!",
+                    "completed": True,
+                    "date": today_str
+                }
+            
+            print(f"Generating new daily question for user {user_id}")
+            
+        except Exception as e:
+            print(f"Error checking daily quiz status: {e}")
+            raise
         
         # Generate new question
         question = await self.generate_daily_question(user_id)
@@ -377,7 +423,7 @@ When generating a question:
         return {
             "question": question,
             "completed": False,
-            "date": str(today)
+            "date": today_str
         }
     
     async def validate_and_score_answer(
