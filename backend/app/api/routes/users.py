@@ -39,8 +39,12 @@ async def create_user_profile(
     Raises:
         HTTPException: If user already exists or creation fails
     """
+    print(f"📝 Creating user profile for: {clerk_user_id}")
+    print(f"📦 Received data: {user_data.model_dump()}")
+    
     # Verify the clerk_id matches the authenticated user
     if user_data.clerk_id != clerk_user_id:
+        print(f"⚠️ Clerk ID mismatch! Provided: {user_data.clerk_id}, Expected: {clerk_user_id}")
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Cannot create profile for another user"
@@ -49,13 +53,19 @@ async def create_user_profile(
     # Check if user already exists
     existing = await user_service.get_user_by_clerk_id(clerk_user_id)
     if existing:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="User profile already exists"
-        )
+        print(f"✅ User already exists, returning existing profile")
+        return UserResponse(**existing)
     
-    user = await user_service.create_user(user_data)
-    return UserResponse(**user)
+    try:
+        user = await user_service.create_user(user_data)
+        print(f"✅ User created successfully: {user.get('id')}")
+        return UserResponse(**user)
+    except Exception as e:
+        print(f"❌ Error creating user: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to create user profile: {str(e)}"
+        )
 
 
 @router.get("/me", response_model=UserResponse)

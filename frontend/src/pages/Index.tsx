@@ -111,8 +111,28 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="absolute top-0 left-0 right-0 z-50 border-b bg-background/80 backdrop-blur-sm">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2 font-bold text-xl">
+            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground">
+              <BookOpen size={20} />
+            </div>
+            SparkLearn
+          </div>
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" onClick={() => navigate("/sign-in")}>
+              Sign In
+            </Button>
+            <Button onClick={() => navigate("/sign-up")}>
+              Get Started
+            </Button>
+          </div>
+        </div>
+      </header>
+
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b">
+      <section className="relative overflow-hidden border-b pt-16">
         <div className="container mx-auto px-4 py-20 md:py-28">
           <div className="grid md:grid-cols-2 gap-16 items-center">
             <div className="space-y-8">
@@ -131,7 +151,7 @@ const Index = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4">
-                <Button size="lg" onClick={handleGetStarted}>
+                <Button size="lg" onClick={() => navigate("/sign-up")}>
                   {t.getStarted}
                   <ArrowRight size={18} />
                 </Button>

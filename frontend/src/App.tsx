@@ -11,6 +11,11 @@ import Feedback from "./pages/Feedback";
 import Chat from "./pages/Chat";
 import Progress from "./pages/Progress";
 import NotFound from "./pages/NotFound";
+import SignIn from "./pages/SignIn";
+import SignUp from "./pages/SignUp";
+import ForgotPassword from "./pages/ForgotPassword";
+import SSOCallback from "./pages/SSOCallback";
+import ProtectedRoute from "./components/ProtectedRoute";
 import TextCursor from "./components/TextCursor";
 
 const queryClient = new QueryClient();
@@ -30,21 +35,33 @@ const App = () => (
       />
       <BrowserRouter>
         <Routes>
+          {/* Public Routes */}
           <Route path="/" element={<Index />} />
           <Route path="/:lang" element={<Index />} />
-          <Route path="/:lang/dashboard" element={<Dashboard />} />
-          <Route path="/:lang/lesson/:id" element={<Lesson />} />
-          <Route path="/:lang/quiz/:id" element={<Quiz />} />
-          <Route path="/:lang/feedback/:id" element={<Feedback />} />
-          <Route path="/:lang/chat" element={<Chat />} />
-          <Route path="/:lang/progress" element={<Progress />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/lesson/:id" element={<Lesson />} />
-          <Route path="/quiz/:id" element={<Quiz />} />
-          <Route path="/feedback/:id" element={<Feedback />} />
-          <Route path="/chat" element={<Chat />} />
-          <Route path="/progress" element={<Progress />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          
+          {/* Auth Routes */}
+          <Route path="/sign-in" element={<SignIn />} />
+          <Route path="/sign-up" element={<SignUp />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/sso-callback" element={<SSOCallback />} />
+          
+          {/* Protected Routes */}
+          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/lesson/:id" element={<ProtectedRoute><Lesson /></ProtectedRoute>} />
+          <Route path="/quiz/:id" element={<ProtectedRoute><Quiz /></ProtectedRoute>} />
+          <Route path="/feedback/:id" element={<ProtectedRoute><Feedback /></ProtectedRoute>} />
+          <Route path="/chat" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
+          <Route path="/progress" element={<ProtectedRoute><Progress /></ProtectedRoute>} />
+          
+          {/* Protected Routes with Language Prefix */}
+          <Route path="/:lang/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/:lang/lesson/:id" element={<ProtectedRoute><Lesson /></ProtectedRoute>} />
+          <Route path="/:lang/quiz/:id" element={<ProtectedRoute><Quiz /></ProtectedRoute>} />
+          <Route path="/:lang/feedback/:id" element={<ProtectedRoute><Feedback /></ProtectedRoute>} />
+          <Route path="/:lang/chat" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
+          <Route path="/:lang/progress" element={<ProtectedRoute><Progress /></ProtectedRoute>} />
+          
+          {/* 404 Route */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

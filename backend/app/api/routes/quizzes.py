@@ -5,7 +5,7 @@ This module provides REST API endpoints for quiz operations including
 quiz generation, submission, and history.
 """
 
-from typing import Optional
+from typing import Optional, List
 from datetime import date
 from fastapi import APIRouter, HTTPException, status, Depends, Request, Query
 from app.schemas.quiz_result import (
@@ -276,27 +276,3 @@ async def get_quiz_result(
         raise HTTPException(status_code=403, detail="Access denied")
     
     return QuizResultResponse(**result)
-
-
-@router.get("/lesson/{lesson_id}", response_model=List[Quiz])
-async def get_quizzes_by_lesson(lesson_id: int):
-    """Get all quizzes for a specific lesson"""
-    return await quiz_service.get_quizzes_by_lesson(lesson_id)
-
-
-@router.post("/", response_model=Quiz, status_code=status.HTTP_201_CREATED)
-async def create_quiz(quiz: QuizCreate):
-    """Create a new quiz"""
-    return await quiz_service.create_quiz(quiz)
-
-
-@router.post("/{quiz_id}/submit", response_model=QuizResult)
-async def submit_quiz(quiz_id: int, submission: QuizSubmission):
-    """Submit quiz answers and get results"""
-    result = await quiz_service.grade_quiz(quiz_id, submission)
-    if not result:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Quiz with id {quiz_id} not found"
-        )
-    return result
