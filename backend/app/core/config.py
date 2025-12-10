@@ -48,6 +48,10 @@ class Settings(BaseSettings):
     CLERK_PUBLISHABLE_KEY: str = ""
     CLERK_SECRET_KEY: str = ""
     
+    # Google Gemini AI settings
+    GOOGLE_API_KEY: str = ""
+    GEMINI_MODEL_NAME: str = "gemini-2.5-flash-lite"
+    
     # Application settings
     DEBUG: bool = True
     

@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { LessonCard } from "@/components/LessonCard";
 import { BadgeComponent } from "@/components/Badge";
 import { ProgressBar } from "@/components/ProgressBar";
+import DailyQuestion from "@/components/DailyQuestion";
 import Galaxy from "@/components/Galaxy";
 import BubbleMenu from "@/components/BubbleMenu";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -214,6 +215,9 @@ export default function Dashboard() {
               {dashboardData.stats.points_to_next_level} more points to reach Level {dashboardData.stats.current_level + 1}!
             </p>
           </Card>
+
+          {/* Daily Math Challenge - AI Generated Question */}
+          <DailyQuestion />
 
           {/* Badges - Using Real Data */}
           <Card className="p-6 space-y-6 bg-white/5 backdrop-blur-md border border-white/10">

@@ -221,6 +221,10 @@ class UserService:
         
         return response.data[0]
     
+    async def update_daily_quiz_date(self, user_id: str, quiz_date: date) -> dict:
+        """Update user's last daily quiz date and streak."""
+        return await self.update_streak(user_id, quiz_date)
+    
     async def get_user_preferences(self, user_id: str) -> Optional[dict]:
         """Get user's preferences."""
         response = self.supabase.table("user_preferences").select("*").eq("user_id", user_id).execute()

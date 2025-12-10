@@ -1,0 +1,164 @@
+"""
+Daily Question API endpoints.
+
+This module provides REST API endpoints for AI-generated daily math integration
+questions personalized for Malaysian secondary school students.
+"""
+
+from fastapi import APIRouter, HTTPException, status, Depends
+from app.schemas.daily_question import (
+    DailyQuestionResponse,
+    DailyQuestionAnswer,
+    DailyQuestionResult
+)
+from app.services.daily_question_service import DailyQuestionService
+from app.services.user_service import UserService
+from app.core.auth import get_current_user
+from datetime import date
+
+router = APIRouter()
+daily_question_service = DailyQuestionService()
+user_service = UserService()
+
+
+@router.get("/today", response_model=DailyQuestionResponse)
+async def get_today_daily_question(
+    clerk_user_id: str = Depends(get_current_user)
+):
+    """
+    Get today's personalized daily math integration question.
+    
+    This endpoint generates a new daily question based on the user's
+    learning history, weak areas, and personalization data. If the user
+    has already completed today's question, it returns a completion message.
+    
+    Args:
+        clerk_user_id: Authenticated user's Clerk ID from JWT
+        
+    Returns:
+        DailyQuestionResponse: Today's daily question or completion status
+        
+    Raises:
+        HTTPException: If question generation fails
+    """
+    try:
+        # Get user's internal ID
+        user = await user_service.get_user_by_clerk_id(clerk_user_id)
+        if not user:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found"
+            )
+        
+        user_id = user["id"]
+        
+        # Get or generate today's daily question
+        result = await daily_question_service.get_daily_question_for_user(user_id)
+        
+        if result.get("completed"):
+            return DailyQuestionResponse(
+                question_text="You've already completed today's daily question! Come back tomorrow for a new challenge.",
+                topic="",
+                difficulty="",
+                solution_steps=[],
+                explanation="Great job on maintaining your daily learning streak!",
+                latex_expressions=[],
+                common_mistakes=[],
+                date=str(date.today()),
+                completed=True
+            )
+        
+        question = result.get("question", {})
+        return DailyQuestionResponse(
+            question_text=question.get("question_text", ""),
+            topic=question.get("topic", ""),
+            difficulty=question.get("difficulty", "medium"),
+            solution_steps=question.get("solution_steps", []),
+            explanation=question.get("explanation", ""),
+            latex_expressions=question.get("latex_expressions", []),
+            common_mistakes=question.get("common_mistakes", []),
+            date=result.get("date", str(date.today())),
+            completed=False
+        )
+        
+    except Exception as e:
+        print(f"Error getting daily question: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to generate daily question: {str(e)}"
+        )
+
+
+@router.post("/submit", response_model=DailyQuestionResult)
+async def submit_daily_question_answer(
+    answer_data: DailyQuestionAnswer,
+    clerk_user_id: str = Depends(get_current_user)
+):
+    """
+    Submit an answer to today's daily question.
+    
+    This validates the user's answer, updates their streak, awards points,
+    and provides detailed feedback with solution steps.
+    
+    Args:
+        answer_data: User's answer and question data
+        clerk_user_id: Authenticated user's Clerk ID from JWT
+        
+    Returns:
+        DailyQuestionResult: Result with correctness, points, and feedback
+        
+    Raises:
+        HTTPException: If answer submission fails
+    """
+    try:
+        # Get user's internal ID
+        user = await user_service.get_user_by_clerk_id(clerk_user_id)
+        if not user:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found"
+            )
+        
+        user_id = user["id"]
+        
+        # Validate and score the answer (using internal user_id, not answer_data.user_id)
+        result = await daily_question_service.validate_and_score_answer(
+            user_id,
+            answer_data.question_data,
+            answer_data.user_answer
+        )
+        
+        # Update user stats if correct
+        points_earned = 0
+        streak_updated = False
+        
+        if result["is_correct"]:
+            # Award points (10 points for daily question)
+            points_earned = 10
+            updated_user = await user_service.update_user_points(
+                user_id,
+                points_earned
+            )
+            
+            # Update last daily quiz date and streak
+            today = date.today()
+            await user_service.update_daily_quiz_date(user_id, today)
+            streak_updated = True
+        
+        return DailyQuestionResult(
+            is_correct=result["is_correct"],
+            correct_answer=result["correct_answer"],
+            user_answer=result["user_answer"],
+            solution_steps=result.get("solution_steps", []),
+            explanation=result.get("explanation", ""),
+            points_earned=points_earned,
+            streak_updated=streak_updated,
+            ai_feedback=result.get("ai_feedback", "")
+        )
+        
+    except Exception as e:
+        print(f"Error submitting daily question answer: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to submit answer: {str(e)}"
+        )
