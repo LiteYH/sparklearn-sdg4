@@ -10,14 +10,52 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { UserButton } from "@clerk/clerk-react";
 import { BookOpen, Trophy, Flame, MessageCircle, BarChart3, GraduationCap } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useDashboardData } from "@/hooks/useDashboardData";
+import { DashboardSkeleton } from "@/components/DashboardSkeleton";
+import { DashboardError } from "@/components/DashboardError";
+import { mapBadgeTypeToComponent } from "@/types/dashboard";
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const { lang } = useParams<{ lang?: "en" | "ms" | "zh" }>();
-  const [streak] = useState(7);
-  const [totalPoints] = useState(450);
   const [showBubbleMenu, setShowBubbleMenu] = useState(false);
+  
+  // Fetch real dashboard data from API
+  const { data: dashboardData, isLoading, isError, error, refetch } = useDashboardData();
+  
+  // Show loading skeleton while fetching data
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-black text-white relative overflow-hidden">
+        <div className="fixed inset-0 z-0">
+          <Galaxy 
+            mouseRepulsion={true}
+            mouseInteraction={true}
+            density={1.2}
+            glowIntensity={0.5}
+            saturation={0.0}
+            hueShift={240}
+            transparent={false}
+          />
+        </div>
+        <div className="relative z-10">
+          <DashboardSkeleton />
+        </div>
+      </div>
+    );
+  }
+  
+  // Show error state if data fetching failed
+  if (isError || !dashboardData) {
+    return <DashboardError message={error?.message || "Failed to load dashboard data"} onRetry={refetch} />;
+  }
 
+  // Show error state if data fetching failed
+  if (isError || !dashboardData) {
+    return <DashboardError message={error?.message || "Failed to load dashboard data"} onRetry={refetch} />;
+  }
+
+  // Lessons remain hardcoded for now (Phase 3 enhancement)
   const lessons = [
     {
       id: 1,
@@ -68,15 +106,6 @@ export default function Dashboard() {
       duration: "60 min",
       difficulty: "advanced" as const,
     },
-  ];
-
-  const badges = [
-    { type: "star" as const, earned: true },
-    { type: "trophy" as const, earned: true },
-    { type: "streak" as const, earned: true },
-    { type: "book" as const, earned: false },
-    { type: "lightbulb" as const, earned: false },
-    { type: "crown" as const, earned: false },
   ];
 
   return (
@@ -137,13 +166,13 @@ export default function Dashboard() {
         </header>
 
         <main className="container mx-auto px-4 py-8 space-y-8">
-          {/* Stats Overview */}
+          {/* Stats Overview - Using Real Data */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card className="p-6 bg-gradient-to-br from-purple-900/40 to-pink-900/40 backdrop-blur-md border border-purple-500/30 text-white hover:scale-105 transition-transform">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm opacity-90 mb-1">Total Points</p>
-                  <p className="text-3xl font-bold">{totalPoints}</p>
+                  <p className="text-3xl font-bold">{dashboardData.user.total_points}</p>
                 </div>
                 <Trophy size={40} className="opacity-80" />
               </div>
@@ -153,7 +182,7 @@ export default function Dashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm opacity-90 mb-1">Day Streak</p>
-                  <p className="text-3xl font-bold">{streak} days</p>
+                  <p className="text-3xl font-bold">{dashboardData.user.current_streak} days</p>
                 </div>
                 <Flame size={40} className="opacity-80" />
               </div>
@@ -162,42 +191,58 @@ export default function Dashboard() {
             <Card className="p-6 bg-gradient-to-br from-green-900/40 to-emerald-900/40 backdrop-blur-md border border-green-500/30 text-white hover:scale-105 transition-transform">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm opacity-90 mb-1">Lessons Completed</p>
-                  <p className="text-3xl font-bold">12</p>
+                  <p className="text-sm opacity-90 mb-1">Quizzes Completed</p>
+                  <p className="text-3xl font-bold">{dashboardData.stats.total_quizzes}</p>
                 </div>
                 <BookOpen size={40} className="opacity-80" />
               </div>
             </Card>
           </div>
 
-          {/* Overall Progress */}
+          {/* Overall Progress - Using Real Data */}
           <Card className="p-6 space-y-4 bg-white/5 backdrop-blur-md border border-white/10">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold text-white">Your Learning Journey</h2>
-              <span className="text-sm text-gray-300">Level 3</span>
+              <span className="text-sm text-gray-300">Level {dashboardData.stats.current_level}</span>
             </div>
-            <ProgressBar value={450} max={1000} variant="primary" />
+            <ProgressBar 
+              value={dashboardData.user.total_points} 
+              max={dashboardData.stats.current_level * 100} 
+              variant="primary" 
+            />
             <p className="text-sm text-gray-300 text-center">
-              550 more points to reach Level 4!
+              {dashboardData.stats.points_to_next_level} more points to reach Level {dashboardData.stats.current_level + 1}!
             </p>
           </Card>
 
-          {/* Badges */}
+          {/* Badges - Using Real Data */}
           <Card className="p-6 space-y-4 bg-white/5 backdrop-blur-md border border-white/10">
-            <h2 className="text-2xl font-bold text-white">Your Achievements</h2>
+            <h2 className="text-2xl font-bold text-white">
+              Your Achievements ({dashboardData.badges.total_earned}/{dashboardData.badges.total_available})
+            </h2>
             <div className="grid grid-cols-3 md:grid-cols-6 gap-4 place-items-center">
-              {badges.map((badge, index) => (
+              {/* Earned badges */}
+              {dashboardData.badges.earned_badges.slice(0, 3).map((badge) => (
                 <BadgeComponent
-                  key={index}
-                  type={badge.type}
-                  earned={badge.earned}
+                  key={badge.id}
+                  type={mapBadgeTypeToComponent(badge.badge_type)}
+                  earned={true}
+                  size="lg"
+                />
+              ))}
+              {/* Available (unearned) badges */}
+              {dashboardData.badges.available_badges.slice(0, 3).map((badge) => (
+                <BadgeComponent
+                  key={badge.id}
+                  type={mapBadgeTypeToComponent(badge.badge_type)}
+                  earned={false}
                   size="lg"
                 />
               ))}
             </div>
           </Card>
 
-          {/* Lessons */}
+          {/* Lessons - Still hardcoded (Phase 3 enhancement) */}
           <div className="space-y-4 relative">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold text-white">Continue Learning</h2>

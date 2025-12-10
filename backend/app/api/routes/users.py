@@ -8,7 +8,8 @@ profile operations, preferences, and statistics.
 from fastapi import APIRouter, HTTPException, status, Depends, Request
 from app.schemas.user import (
     UserCreate, UserUpdate, UserResponse, UserStats,
-    UserPreferencesCreate, UserPreferencesUpdate, UserPreferencesResponse
+    UserPreferencesCreate, UserPreferencesUpdate, UserPreferencesResponse,
+    DashboardData
 )
 from app.services.user_service import UserService
 from app.core.auth import get_current_user
@@ -149,6 +150,46 @@ async def get_current_user_stats(
     
     stats = await user_service.get_user_stats(user["id"])
     return stats
+
+
+@router.get("/me/dashboard", response_model=DashboardData)
+async def get_dashboard_data(
+    request: Request,
+    clerk_user_id: str = Depends(get_current_user)
+):
+    """
+    Get aggregated dashboard data for the current user.
+    
+    This endpoint provides all data needed for the dashboard in a single call,
+    including user profile, statistics, badges, recent quizzes, and AI recommendations.
+    
+    Returns:
+        DashboardData: Complete dashboard data including user info, stats, badges, 
+                      recent quizzes, and AI recommendations
+        
+    Raises:
+        HTTPException: If user profile not found or data fetch fails
+    """
+    print(f"📊 Fetching dashboard data for user: {clerk_user_id}")
+    
+    user = await user_service.get_user_by_clerk_id(clerk_user_id)
+    
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User profile not found. Please create your profile first."
+        )
+    
+    try:
+        dashboard_data = await user_service.get_dashboard_data(user["id"])
+        print(f"✅ Dashboard data fetched successfully")
+        return dashboard_data
+    except Exception as e:
+        print(f"❌ Error fetching dashboard data: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to fetch dashboard data: {str(e)}"
+        )
 
 
 @router.get("/me/preferences", response_model=UserPreferencesResponse)

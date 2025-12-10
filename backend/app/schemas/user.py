@@ -134,3 +134,61 @@ class UserPreferencesResponse(UserPreferencesBase):
     
     model_config = ConfigDict(from_attributes=True)
 
+
+class DashboardBadge(BaseModel):
+    """Badge information for dashboard display."""
+    id: str
+    name: str
+    description: str
+    badge_type: str
+    icon_url: Optional[str] = None
+    earned_at: Optional[datetime] = None
+    progress: Optional[float] = None  # Progress percentage for unearned badges
+    
+    model_config = ConfigDict(from_attributes=True)
+
+
+class RecentQuiz(BaseModel):
+    """Recent quiz result for dashboard."""
+    id: str
+    quiz_type: str
+    difficulty: str
+    score: int
+    accuracy: float
+    completed_at: datetime
+    
+    model_config = ConfigDict(from_attributes=True)
+
+
+class DashboardStats(BaseModel):
+    """Comprehensive statistics for dashboard."""
+    total_quizzes: int
+    total_daily_quizzes: int
+    total_regular_quizzes: int
+    average_accuracy: float
+    total_correct_answers: int
+    best_streak: int
+    current_level: int
+    points_to_next_level: int
+    total_study_time: int  # in seconds
+    accuracy_by_difficulty: dict
+
+
+class AIRecommendations(BaseModel):
+    """AI personalization recommendations."""
+    recommended_difficulty: str
+    weak_areas: list[str]
+    strong_areas: list[str]
+    specific_recommendations: Optional[str] = None
+    
+    model_config = ConfigDict(from_attributes=True)
+
+
+class DashboardData(BaseModel):
+    """Complete dashboard data aggregation."""
+    user: UserResponse
+    stats: DashboardStats
+    badges: dict  # Contains total_earned, total_available, earned_badges, available_badges
+    recent_quizzes: list[RecentQuiz]
+    recommendations: Optional[AIRecommendations] = None
+
