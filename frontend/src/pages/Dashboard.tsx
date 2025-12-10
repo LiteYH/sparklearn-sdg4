@@ -10,7 +10,7 @@ import { Leaderboard } from "@/components/Leaderboard";
 import BubbleMenu from "@/components/BubbleMenu";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { UserButton } from "@clerk/clerk-react";
-import { BookOpen, Trophy, Flame, MessageCircle, BarChart3, GraduationCap } from "lucide-react";
+import { BookOpen, Trophy, Flame, MessageCircle, BarChart3, GraduationCap, Target } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import { DashboardSkeleton } from "@/components/DashboardSkeleton";
@@ -210,6 +210,43 @@ export default function Dashboard() {
 
           {/* Daily Math Challenge - AI Generated Question */}
           <DailyQuestion />
+
+          {/* Custom Quiz Card - Neo Brutalism */}
+          <Card 
+            className="p-8 bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 border-4 border-black shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] transform -rotate-1 hover:rotate-0 hover:scale-[1.02] hover:shadow-[15px_15px_0px_0px_rgba(0,0,0,1)] transition-all cursor-pointer"
+            onClick={() => navigate(lang ? `/${lang}/custom-quiz` : "/custom-quiz")}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-6">
+                <div className="w-20 h-20 bg-black flex items-center justify-center border-4 border-black shadow-[6px_6px_0px_0px_rgba(255,255,255,0.3)] transform rotate-3">
+                  <Target size={40} className="text-pink-400" />
+                </div>
+                <div>
+                  <h3 className="text-3xl font-black text-black uppercase mb-2">AI Custom Quiz</h3>
+                  <p className="text-black font-bold text-lg">
+                    Create your perfect quiz! Choose difficulty, number of questions & question type
+                  </p>
+                  <div className="flex gap-3 mt-3">
+                    <span className="bg-white px-3 py-1 border-2 border-black font-bold text-sm shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                      ⚡ MCQ & Open-Ended
+                    </span>
+                    <span className="bg-white px-3 py-1 border-2 border-black font-bold text-sm shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                      🎯 3-20 Questions
+                    </span>
+                    <span className="bg-white px-3 py-1 border-2 border-black font-bold text-sm shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                      🔥 All Difficulties
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <Button 
+                className="bg-yellow-300 hover:bg-yellow-200 text-black font-black uppercase px-8 py-6 text-lg border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+                size="lg"
+              >
+                Start Now →
+              </Button>
+            </div>
+          </Card>
 
           {/* Lessons - Neo Brutalism */}
           <div className="space-y-6 relative">

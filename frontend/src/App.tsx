@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
 import Lesson from "./pages/Lesson";
 import Quiz from "./pages/Quiz";
+import CustomQuiz from "./pages/CustomQuiz";
 import Feedback from "./pages/Feedback";
 import Chat from "./pages/Chat";
 import Progress from "./pages/Progress";
@@ -49,6 +50,7 @@ const App = () => (
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/lesson/:id" element={<ProtectedRoute><Lesson /></ProtectedRoute>} />
           <Route path="/quiz/:id" element={<ProtectedRoute><Quiz /></ProtectedRoute>} />
+          <Route path="/custom-quiz" element={<ProtectedRoute><CustomQuiz /></ProtectedRoute>} />
           <Route path="/feedback/:id" element={<ProtectedRoute><Feedback /></ProtectedRoute>} />
           <Route path="/chat" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
           <Route path="/progress" element={<ProtectedRoute><Progress /></ProtectedRoute>} />
@@ -57,6 +59,7 @@ const App = () => (
           <Route path="/:lang/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/:lang/lesson/:id" element={<ProtectedRoute><Lesson /></ProtectedRoute>} />
           <Route path="/:lang/quiz/:id" element={<ProtectedRoute><Quiz /></ProtectedRoute>} />
+          <Route path="/:lang/custom-quiz" element={<ProtectedRoute><CustomQuiz /></ProtectedRoute>} />
           <Route path="/:lang/feedback/:id" element={<ProtectedRoute><Feedback /></ProtectedRoute>} />
           <Route path="/:lang/chat" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
           <Route path="/:lang/progress" element={<ProtectedRoute><Progress /></ProtectedRoute>} />
