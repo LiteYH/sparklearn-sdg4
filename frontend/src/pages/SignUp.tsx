@@ -137,7 +137,7 @@ export default function SignUpPage() {
   return (
     <AuthLayout
       title="Create Account"
-      subtitle="Join SparkLearn to start your journey"
+      subtitle="Join Learn4All to start your journey"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">

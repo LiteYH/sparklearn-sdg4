@@ -1,4 +1,4 @@
-# SparkLearn SDG4 - Quality Education Platform
+# Learn4All SDG4 - Quality Education Platform
 
 A full-stack educational platform supporting SDG Goal 4 (Quality Education), built with React + TypeScript frontend and FastAPI backend.
 
@@ -7,7 +7,7 @@ A full-stack educational platform supporting SDG Goal 4 (Quality Education), bui
 This project is organized into two main directories:
 
 ```
-sparklearn-sdg4/
+Learn4All-sdg4/
 ├── backend/          # FastAPI Python backend
 │   ├── app/
 │   │   ├── api/      # API routes and endpoints

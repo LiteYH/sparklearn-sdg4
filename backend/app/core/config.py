@@ -1,7 +1,7 @@
 """
 Application configuration settings.
 
-This module contains all configuration settings for the SparkLearn API,
+This module contains all configuration settings for the Learn4All API,
 including Supabase database credentials, Clerk authentication settings,
 and application-level configurations.
 
@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     """
     
     # Project information
-    PROJECT_NAME: str = "SparkLearn SDG4 API"
+    PROJECT_NAME: str = "Learn4All SDG4 API"
     VERSION: str = "0.1.0"
     API_V1_STR: str = "/api/v1"
     

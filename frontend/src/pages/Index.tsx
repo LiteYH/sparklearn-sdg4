@@ -23,7 +23,7 @@ const translations = {
     students: "Students",
     lessons: "Lessons",
     successRate: "Success Rate",
-    whyChoose: "Why Choose SparkLearn?",
+    whyChoose: "Why Choose Learn4All?",
     whyChooseDesc: "Designed specifically for secondary school students with features that enhance learning effectiveness",
     adaptiveLearning: "Adaptive Learning",
     adaptiveLearningDesc: "AI-powered lessons that adjust to your learning style and pace, ensuring mastery of each concept before progressing.",
@@ -32,7 +32,7 @@ const translations = {
     aiTutor: "AI Tutor Support",
     aiTutorDesc: "Get instant assistance 24/7 with our intelligent tutor. Ask questions and receive detailed explanations anytime.",
     readyToExcel: "Ready to Excel in Your Studies?",
-    joinStudents: "Join thousands of students achieving their academic goals with SparkLearn",
+    joinStudents: "Join thousands of students achieving their academic goals with Learn4All",
     startLearning: "Start Learning Today"
   },
   ms: {
@@ -47,7 +47,7 @@ const translations = {
     students: "Pelajar",
     lessons: "Pelajaran",
     successRate: "Kadar Kejayaan",
-    whyChoose: "Mengapa Pilih SparkLearn?",
+    whyChoose: "Mengapa Pilih Learn4All?",
     whyChooseDesc: "Direka khusus untuk pelajar sekolah menengah dengan ciri-ciri yang meningkatkan keberkesanan pembelajaran",
     adaptiveLearning: "Pembelajaran Adaptif",
     adaptiveLearningDesc: "Pelajaran berkuasa AI yang menyesuaikan dengan gaya dan kadar pembelajaran anda, memastikan penguasaan setiap konsep sebelum meneruskan.",
@@ -56,7 +56,7 @@ const translations = {
     aiTutor: "Sokongan Tutor AI",
     aiTutorDesc: "Dapatkan bantuan segera 24/7 dengan tutor pintar kami. Tanya soalan dan terima penjelasan terperinci bila-bila masa.",
     readyToExcel: "Bersedia untuk Cemerlang dalam Pembelajaran?",
-    joinStudents: "Sertai ribuan pelajar yang mencapai matlamat akademik mereka dengan SparkLearn",
+    joinStudents: "Sertai ribuan pelajar yang mencapai matlamat akademik mereka dengan Learn4All",
     startLearning: "Mula Belajar Hari Ini"
   },
   zh: {
@@ -71,7 +71,7 @@ const translations = {
     students: "学生",
     lessons: "课程",
     successRate: "成功率",
-    whyChoose: "为什么选择 SparkLearn？",
+    whyChoose: "为什么选择 Learn4All？",
     whyChooseDesc: "专为中学生设计，具有提高学习效果的功能",
     adaptiveLearning: "自适应学习",
     adaptiveLearningDesc: "AI驱动的课程根据您的学习风格和节奏进行调整，确保在进步之前掌握每个概念。",
@@ -80,7 +80,7 @@ const translations = {
     aiTutor: "AI导师支持",
     aiTutorDesc: "通过我们的智能导师获得24/7即时帮助。随时提问并获得详细解释。",
     readyToExcel: "准备好在学习中取得优异成绩吗？",
-    joinStudents: "加入成千上万通过SparkLearn实现学术目标的学生",
+    joinStudents: "加入成千上万通过Learn4All实现学术目标的学生",
     startLearning: "今天开始学习"
   }
 };
@@ -154,20 +154,21 @@ const Index = () => {
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <div className="flex flex-col sm:flex-row gap-4 justify-center relative z-20">
                 <Button 
                   size="lg" 
                   onClick={handleGetStarted} 
-                  className="cursor-target bg-pink-400 hover:bg-pink-300 text-black font-black uppercase text-lg px-8 py-6 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
+                  className="cursor-target bg-pink-300 hover:bg-pink-200 text-black font-black uppercase text-xl px-10 py-7 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
+                  style={{ textShadow: '2px 2px 0px rgba(255,255,255,0.3)' }}
                 >
-                  {t.getStarted}
-                  <ArrowRight size={20} className="font-bold" />
+                  <span className="drop-shadow-sm">{t.getStarted}</span>
+                  <ArrowRight size={24} className="font-bold ml-2" />
                 </Button>
                 <Button 
                   size="lg" 
-                  className="cursor-target bg-white hover:bg-gray-100 text-black font-black uppercase text-lg px-8 py-6 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
+                  className="cursor-target bg-yellow-100 hover:bg-yellow-50 text-black font-black uppercase text-xl px-10 py-7 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
                 >
-                  {t.learnMore}
+                  <span className="drop-shadow-sm">{t.learnMore}</span>
                 </Button>
               </div>
 
@@ -307,18 +308,18 @@ const Index = () => {
       <section className="relative bg-black py-20 z-10">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.1),transparent_70%)] pointer-events-none" />
         <div className="container mx-auto px-4 relative z-10">
-          <div className="bg-gradient-to-br from-pink-400 to-orange-400 border-8 border-black p-12 text-center shadow-[16px_16px_0px_0px_rgba(0,0,0,1)] transform rotate-1 hover:rotate-0 transition-all duration-300">
-            <h2 className="text-4xl md:text-5xl font-black mb-4 text-black uppercase drop-shadow-[4px_4px_0px_rgba(255,255,255,0.5)]">{t.readyToExcel}</h2>
-            <p className="text-xl text-black font-bold mb-8 max-w-2xl mx-auto">
+          <div className="bg-gradient-to-br from-pink-300 to-orange-300 border-8 border-black p-12 text-center shadow-[16px_16px_0px_0px_rgba(0,0,0,1)] transform rotate-1 hover:rotate-0 transition-all duration-300">
+            <h2 className="text-4xl md:text-5xl font-black mb-6 text-black uppercase" style={{ textShadow: '3px 3px 0px rgba(255,255,255,0.4), -1px -1px 0px rgba(255,255,255,0.2)' }}>{t.readyToExcel}</h2>
+            <p className="text-xl md:text-2xl text-black font-bold mb-10 max-w-2xl mx-auto leading-relaxed" style={{ textShadow: '2px 2px 0px rgba(255,255,255,0.3)' }}>
               {t.joinStudents}
             </p>
             <Button
               size="lg"
               onClick={handleGetStarted}
-              className="cursor-target bg-white hover:bg-yellow-300 text-black font-black uppercase text-xl px-12 py-7 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
+              className="cursor-target bg-yellow-200 hover:bg-yellow-100 text-black font-black uppercase text-2xl px-14 py-8 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
             >
-              {t.startLearning}
-              <ArrowRight size={20} className="font-bold" />
+              <span className="drop-shadow-sm">{t.startLearning}</span>
+              <ArrowRight size={24} className="font-bold ml-2" />
             </Button>
           </div>
         </div>

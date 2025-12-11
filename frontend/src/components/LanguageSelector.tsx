@@ -27,7 +27,7 @@ export const LanguageSelector = ({ onSelect }: LanguageSelectorProps) => {
           <div className="inline-flex items-center justify-center w-20 h-20 bg-black border-4 border-white shadow-[6px_6px_0px_0px_rgba(255,255,255,0.5)] mb-4 transform -rotate-3">
             <Languages size={40} className="text-white" />
           </div>
-          <h1 className="text-4xl font-black text-black uppercase drop-shadow-[3px_3px_0px_rgba(255,255,255,0.5)]">Welcome to SparkLearn</h1>
+          <h1 className="text-4xl font-black text-black uppercase drop-shadow-[3px_3px_0px_rgba(255,255,255,0.5)]">Welcome to Learn4All</h1>
           <p className="text-black font-black text-lg">
             Choose your preferred language to get started
           </p>

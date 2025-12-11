@@ -1,6 +1,6 @@
-# SparkLearn SDG4 - Frontend
+# Learn4All SDG4 - Frontend
 
-React + TypeScript frontend for the SparkLearn SDG4 quality education platform.
+React + TypeScript frontend for the Learn4All SDG4 quality education platform.
 
 ## Tech Stack
 

@@ -15,7 +15,7 @@ from app.api import api_router
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
-    description="SparkLearn SDG4 - Math Integration Quiz Platform API with AI-powered personalization",
+    description="Learn4All SDG4 - Math Integration Quiz Platform API with AI-powered personalization",
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
     docs_url=f"{settings.API_V1_STR}/docs",
     redoc_url=f"{settings.API_V1_STR}/redoc",
@@ -54,7 +54,7 @@ async def root():
     Returns basic API information and links to documentation.
     """
     return {
-        "message": "Welcome to SparkLearn SDG4 API",
+        "message": "Welcome to Learn4All SDG4 API",
         "description": "Math Integration Quiz Platform with AI-powered personalization",
         "version": settings.VERSION,
         "docs": f"{settings.API_V1_STR}/docs",
