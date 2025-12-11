@@ -1,15 +1,20 @@
 import { useEffect, useState, useCallback } from "react";
-import { useUser, useAuth } from "@clerk/clerk-react";
+import { useUser, useAuth as useClerkAuth } from "@clerk/clerk-react";
 import { useNavigate } from "react-router-dom";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1";
+
+/**
+ * Re-export useAuth from Clerk for convenience
+ */
+export { useAuth } from "@clerk/clerk-react";
 
 /**
  * Custom hook to sync user profile with backend after Clerk authentication.
  */
 export function useProfileSync() {
   const { user, isSignedIn, isLoaded } = useUser();
-  const { getToken } = useAuth();
+  const { getToken } = useClerkAuth();
   const [isProfileSynced, setIsProfileSynced] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

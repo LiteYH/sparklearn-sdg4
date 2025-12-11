@@ -1,0 +1,815 @@
+"""
+Quiz Generation Service using LangChain 1.0 Agents.
+
+This service generates personalized multi-question quizzes for Malaysian 
+secondary school students using LangChain agents. It considers user's learning 
+history, weak/strong areas, and personalization recommendations.
+"""
+
+from typing import Dict, List, Optional
+import json
+import uuid
+from datetime import datetime
+import base64
+
+from pydantic import BaseModel, Field
+from langchain.agents import create_agent
+from langchain.agents.structured_output import ToolStrategy
+from langchain.tools import tool
+from langchain_google_genai import ChatGoogleGenerativeAI
+
+from app.core.config import settings
+from app.core.database import get_supabase_client
+from app.schemas.quiz_generation import (
+    QuizOutput,
+    QuestionOutput,
+    QuizGenerationOutput,
+    QuestionGenerationOutput,
+    QuizGenerationRequest,
+    QuizGenerationResponse,
+    QuizAnswerSubmission,
+    QuizResult,
+    QuestionResult,
+    QuestionType,
+    DifficultyLevel,
+    FileUpload,
+    MultipleChoiceOption
+)
+from app.schemas.ai_personalization import AIPersonalizationUpdate
+from app.services.ai_personalization_service import AIPersonalizationService
+from app.services.user_service import UserService
+
+try:
+    from sympy import sympify, simplify, SympifyError
+except ImportError:
+    print("Warning: sympy not installed. Math evaluation tool will not work.")
+
+
+# Malaysian Secondary School Math Topics
+MALAYSIAN_MATH_TOPICS = [
+    # Form 4 Topics
+    "Functions and Graphs",
+    "Quadratic Functions and Equations",
+    "Simultaneous Equations",
+    "Indices and Logarithms",
+    "Coordinate Geometry",
+    "Statistics I (Measures of Central Tendency)",
+    "Circular Measure",
+    "Differentiation (Basic)",
+    
+    # Form 5 Topics
+    "Progressions (Arithmetic and Geometric)",
+    "Linear Law",
+    "Integration (Basic and Definite)",
+    "Vectors",
+    "Trigonometric Functions",
+    "Permutations and Combinations",
+    "Probability Distributions",
+    "Statistics II (Measures of Dispersion)",
+    "Motion along a Straight Line",
+    "Linear Programming"
+]
+
+
+class QuizGenerationService:
+    """Service for generating personalized multi-question quizzes."""
+    
+    def __init__(self):
+        """Initialize the quiz generation service."""
+        self.supabase = get_supabase_client()
+        self.model = None
+        self.agent = None
+        self.ai_personalization_service = AIPersonalizationService()
+        self.marking_model = None
+        
+    def _initialize_model(self):
+        """Initialize the Google Gemini chat model."""
+        if not self.model:
+            try:
+                self.model = ChatGoogleGenerativeAI(
+                    model=settings.GEMINI_MODEL_NAME,
+                    temperature=0.7,
+                    google_api_key=settings.GOOGLE_API_KEY,
+                )
+                print(f"Initialized Gemini model: {settings.GEMINI_MODEL_NAME}")
+            except Exception as e:
+                print(f"Error initializing Gemini model: {e}")
+                raise
+    
+    def _initialize_marking_model(self):
+        """Initialize a separate model for marking/evaluation."""
+        if not self.marking_model:
+            try:
+                self.marking_model = ChatGoogleGenerativeAI(
+                    model=settings.GEMINI_MODEL_NAME,
+                    temperature=0.3,  # Lower temperature for consistent marking
+                    google_api_key=settings.GOOGLE_API_KEY,
+                )
+                print(f"Initialized marking model: {settings.GEMINI_MODEL_NAME}")
+            except Exception as e:
+                print(f"Error initializing marking model: {e}")
+                raise
+    
+    @staticmethod
+    @tool
+    def evaluate_math_expression(expression: str) -> str:
+        """
+        Evaluate a mathematical expression or equation for accuracy.
+        Use this tool to verify numerical answers, simplify expressions,
+        or perform calculations when generating or validating quiz questions.
+        
+        Args:
+            expression: Mathematical expression to evaluate
+            
+        Returns:
+            JSON string with evaluation result and simplified form
+        """
+        try:
+            result = sympify(expression)
+            simplified = simplify(result)
+            
+            return json.dumps({
+                "success": True,
+                "result": str(result),
+                "simplified": str(simplified),
+                "numerical_value": float(simplified) if simplified.is_number else None
+            })
+        except (SympifyError, Exception) as e:
+            return json.dumps({
+                "success": False,
+                "error": str(e),
+                "message": "Unable to evaluate expression. Please check the syntax."
+            })
+    
+    @staticmethod
+    @tool
+    def get_user_personalization(user_id: str) -> str:
+        """
+        Retrieve user's personalization data including weak areas, strong areas, 
+        and recommendations.
+        
+        Args:
+            user_id: The user's internal ID
+            
+        Returns:
+            JSON string with personalization data
+        """
+        supabase = get_supabase_client()
+        
+        response = supabase.table("ai_personalization").select("*").eq("user_id", user_id).execute()
+        personalization = response.data[0] if response.data else None
+        
+        if personalization:
+            return json.dumps({
+                "weak_areas": personalization.get("weak_areas", []),
+                "strong_areas": personalization.get("strong_areas", []),
+                "recommended_difficulty": personalization.get("recommended_difficulty", "medium"),
+                "specific_recommendations": personalization.get("specific_recommendations"),
+                "summary": personalization.get("summary")
+            })
+        else:
+            return json.dumps({
+                "weak_areas": [],
+                "strong_areas": [],
+                "recommended_difficulty": "medium",
+                "specific_recommendations": "No previous learning data available.",
+                "summary": "New user - no personalization data yet."
+            })
+    
+    @staticmethod
+    @tool
+    def get_user_preferences(user_id: str) -> str:
+        """
+        Retrieve user's preferences for quiz difficulty and question count.
+        
+        Args:
+            user_id: The user's internal ID
+            
+        Returns:
+            JSON string with user preferences
+        """
+        supabase = get_supabase_client()
+        
+        response = supabase.table("user_preferences").select("*").eq("user_id", user_id).execute()
+        prefs = response.data[0] if response.data else None
+        
+        if prefs:
+            return json.dumps({
+                "preferred_difficulty": prefs.get("preferred_difficulty", "medium"),
+                "preferred_questions_count": prefs.get("preferred_questions_count", 10),
+                "daily_reminder_enabled": prefs.get("daily_reminder_enabled", True)
+            })
+        else:
+            return json.dumps({
+                "preferred_difficulty": "medium",
+                "preferred_questions_count": 10,
+                "daily_reminder_enabled": True
+            })
+    
+    @staticmethod
+    @tool
+    def get_recent_quiz_performance(user_id: str) -> str:
+        """
+        Get user's recent quiz performance to understand current skill level.
+        
+        Args:
+            user_id: The user's internal ID
+            
+        Returns:
+            JSON string with recent performance data
+        """
+        supabase = get_supabase_client()
+        
+        response = supabase.table("quiz_results") \
+            .select("*") \
+            .eq("user_id", user_id) \
+            .order("completed_at", desc=True) \
+            .limit(5) \
+            .execute()
+        
+        if response.data:
+            recent_quizzes = []
+            for quiz in response.data:
+                recent_quizzes.append({
+                    "difficulty": quiz.get("difficulty"),
+                    "accuracy": quiz.get("accuracy"),
+                    "score": quiz.get("score"),
+                    "total_questions": quiz.get("total_questions"),
+                    "correct_answers": quiz.get("correct_answers"),
+                    "quiz_type": quiz.get("quiz_type")
+                })
+            
+            return json.dumps({
+                "recent_quizzes": recent_quizzes,
+                "average_accuracy": sum(q["accuracy"] for q in recent_quizzes) / len(recent_quizzes)
+            })
+        else:
+            return json.dumps({
+                "recent_quizzes": [],
+                "average_accuracy": 0,
+                "note": "No previous quiz history"
+            })
+    
+    def _get_marks_for_difficulty(self, difficulty: DifficultyLevel) -> int:
+        """
+        Determine marks allocated based on difficulty level.
+        
+        Args:
+            difficulty: The difficulty level
+            
+        Returns:
+            Number of marks
+        """
+        marks_map = {
+            DifficultyLevel.EASY: 2,
+            DifficultyLevel.MEDIUM: 4,
+            DifficultyLevel.HARD: 6
+        }
+        return marks_map.get(difficulty, 4)
+    
+    async def generate_quiz(self, request: QuizGenerationRequest) -> QuizGenerationResponse:
+        """
+        Generate a personalized multi-question quiz using LangChain v1.0 agent
+        with structured output.
+        
+        Args:
+            request: Quiz generation request with user preferences
+            
+        Returns:
+            QuizGenerationResponse with complete quiz data
+        """
+        # Initialize model
+        self._initialize_model()
+        
+        # Validate user_id and resolve to internal UUID if needed
+        user_id = request.user_id
+        internal_user_id = user_id
+        
+        if user_id.startswith("user_"):
+            # It's a Clerk ID, resolve to internal UUID
+            user_service = UserService()
+            user = await user_service.get_user_by_clerk_id(user_id)
+            if not user:
+                raise ValueError(f"User not found for Clerk ID: {user_id}")
+            internal_user_id = user["id"]
+        else:
+            # Assume it's a UUID, validate format
+            try:
+                uuid.UUID(user_id)
+            except (ValueError, AttributeError):
+                raise ValueError(f"Invalid user_id format. Must be a valid UUID or Clerk ID. Got: {user_id}")
+        
+        # Get user context data
+        try:
+            personalization_data = self.get_user_personalization.invoke({"user_id": internal_user_id})
+            preferences_data = self.get_user_preferences.invoke({"user_id": internal_user_id})
+            performance_data = self.get_recent_quiz_performance.invoke({"user_id": internal_user_id})
+            print (performance_data)
+        except Exception as e:
+            print(f"Error fetching user context: {e}")
+            raise Exception(f"Failed to fetch user context: {str(e)}")
+        
+        # Parse JSON strings
+        try:
+            personalization = json.loads(personalization_data)
+            preferences = json.loads(preferences_data)
+            performance = json.loads(performance_data)
+            print(performance)
+        except json.JSONDecodeError as e:
+            print(f"Error parsing user context JSON: {e}")
+            raise Exception(f"Failed to parse user context: {str(e)}")
+        
+        # Determine difficulty
+        target_difficulty = request.difficulty_preference or personalization.get('recommended_difficulty', 'medium')
+        
+        # Get question types from user request (respect their selection)
+        question_types_list = [qt.value for qt in request.question_types] if request.question_types else ['multiple_choice', 'open_ended']
+        
+        # Create prompt with context
+        user_prompt = f"""Generate a personalized math quiz with {request.num_questions} questions for a Malaysian secondary school student (Form 4-5, SPM level).
+
+IMPORTANT: The user_id for this session is: {user_id}
+DO NOT generate or use any other user_id.
+
+User Context (already fetched for you):
+- Weak areas: {', '.join(personalization.get('weak_areas', [])) or 'None identified yet'}
+- Strong areas: {', '.join(personalization.get('strong_areas', [])) or 'None identified yet'}
+- Recommended difficulty: {personalization.get('recommended_difficulty', 'medium')}
+- Preferred difficulty: {preferences.get('preferred_difficulty', 'medium')}
+- Recent performance: {performance.get('average_accuracy', 0):.1f}% average accuracy
+
+Quiz Requirements:
+- Number of questions: {request.num_questions}
+- Target difficulty: {target_difficulty}
+- Question types to include: {', '.join(question_types_list)}
+
+CRITICAL Guidelines:
+1. MUST ONLY generate question types specified: {', '.join(question_types_list)}
+   - If only 'multiple_choice' is specified, generate ONLY multiple choice questions
+   - If only 'open_ended' is specified, generate ONLY open-ended questions
+   - If both are specified, distribute questions between them
+   - DO NOT generate question types not in the list
+2. Select questions from diverse topics in the Malaysian secondary school curriculum
+3. Use proper LaTeX notation with $ delimiters (e.g., $x^2 + 5x + 6 = 0$)
+4. Ensure all text is readable - no raw escape sequences or malformed LaTeX
+5. Provide clear step-by-step solutions for each question
+6. Include common mistakes students make in explanations
+7. Questions should be appropriate for Malaysian SPM curriculum (Form 4-5)
+8. Use evaluate_math_expression tool to verify numerical answers when needed
+9. DO NOT call get_user_personalization, get_user_preferences, or get_recent_quiz_performance - data already provided
+
+Marks allocation by difficulty (AI should determine):
+- Easy questions: 2 marks each
+- Medium questions: 4 marks each
+- Hard questions: 6 marks each
+
+Difficulty Distribution:
+- Easy: 20-30% of questions
+- Medium: 50-60% of questions
+- Hard: 10-20% of questions
+
+For multiple choice questions:
+- Provide exactly 4 options (A, B, C, D)
+- Make distractors plausible but incorrect
+- Indicate the correct option ID (A, B, C, or D)
+- Use LaTeX for mathematical expressions in options
+
+For open-ended questions:
+- These will allow file uploads (PDF, JPG, PNG) for students to show their working
+- Provide comprehensive solution steps with clear explanations
+- Include marking scheme points
+- Show common mistakes to avoid
+
+Generate a comprehensive, engaging quiz with diverse topics and question types that helps this student improve."""
+
+        try:
+            # Create agent with structured output using ToolStrategy
+            agent = create_agent(
+                model=self.model,
+                tools=[
+                    self.evaluate_math_expression
+                ],
+                system_prompt="""You are an expert math educator specializing in Malaysian secondary school mathematics (Form 4-5, SPM level).
+
+Your task is to generate a personalized multi-question quiz that:
+1. Matches the user's current skill level and personalization data
+2. Focuses on their weak areas to help them improve
+3. Is appropriate for Malaysian secondary school curriculum (KSSM/SPM)
+4. Uses clear mathematical notation and proper formatting
+
+IMPORTANT GUIDELINES:
+- Topics should ONLY be from the Malaysian secondary school mathematics syllabus
+- Questions should have appropriate difficulty levels (easy, medium, hard)
+- Use LaTeX notation for mathematical expressions (e.g., $\\int$, $\\frac{a}{b}$, $\\sqrt{x}$)
+- ALWAYS use the evaluate_math_expression tool to verify numerical answers
+
+Question Types (generate ONLY the types specified in user request):
+1. Multiple Choice: Provide exactly 4 options (A, B, C, D) with plausible distractors
+2. Open-ended: Questions that require detailed working
+
+IMPORTANT: Only generate question types that are explicitly requested by the user.
+
+Marks Allocation (AI-determined):
+- Easy questions: 2 marks
+- Medium questions: 4 marks
+- Hard questions: 6 marks
+
+Difficulty Distribution (recommended):
+- For weak areas: More medium/hard questions to challenge
+- For strong areas: Mix of all difficulties for practice
+- For new users: Start with more easy/medium questions
+
+LaTeX Formatting Rules:
+- Inline math: Use single $ delimiters (e.g., $x^2 + 5x + 6 = 0$)
+- Display math: Use double $$ delimiters for large equations
+- Fractions: $\\frac{numerator}{denominator}$
+- Square roots: $\\sqrt{expression}$
+- Integrals: $\\int_{a}^{b} f(x) dx$
+- DO NOT use raw backslashes or escape sequences in text
+
+CRITICAL - Tool Usage Rules:
+- User context data is already provided in the user prompt
+- DO NOT call get_user_personalization, get_user_preferences, or get_recent_quiz_performance
+- Only use evaluate_math_expression for mathematical verification
+
+NOTE: Focus ONLY on generating quiz questions with correct answers for marking reference.
+Detailed solution steps, explanations, and personalization notes will be provided after quiz submission.
+""",
+                response_format=ToolStrategy(QuizGenerationOutput)
+            )
+            
+            # Invoke agent with user prompt
+            result = agent.invoke({
+                "messages": [{"role": "user", "content": user_prompt}]
+            })
+            
+            # Extract structured response from agent output
+            quiz_generation_output: QuizGenerationOutput = result["structured_response"]
+            
+            # Convert QuizGenerationOutput to QuizOutput for storage
+            # Add empty fields that will be populated during marking
+            quiz_questions = [
+                QuestionOutput(
+                    question_id=q.question_id,
+                    question_type=q.question_type,
+                    question_text=q.question_text,
+                    options=q.options,
+                    correct_answer=q.correct_answer,
+                    solution_steps=[],  # Will be generated during marking
+                    topic=q.topic,
+                    difficulty=q.difficulty,
+                    marks=q.marks,
+                    explanation="",  # Will be generated during marking
+                    latex_expressions=[],
+                    common_mistakes=[]
+                )
+                for q in quiz_generation_output.questions
+            ]
+            
+            quiz_data = QuizOutput(
+                quiz_title=quiz_generation_output.quiz_title,
+                total_questions=quiz_generation_output.total_questions,
+                total_marks=quiz_generation_output.total_marks,
+                estimated_duration_minutes=quiz_generation_output.estimated_duration_minutes,
+                topics_covered=quiz_generation_output.topics_covered,
+                difficulty_distribution=quiz_generation_output.difficulty_distribution,
+                questions=quiz_questions,
+                personalization_note=""  # Will be generated after quiz completion
+            )
+            
+            # Generate quiz ID
+            quiz_id = str(uuid.uuid4())
+            
+            # Create response
+            return QuizGenerationResponse(
+                quiz_id=quiz_id,
+                quiz_data=quiz_data,
+                created_at=datetime.now()
+            )
+            
+        except Exception as e:
+            print(f"Error generating quiz with agent: {e}")
+            import traceback
+            traceback.print_exc()
+            raise Exception(f"Failed to generate quiz: {str(e)}")
+    
+    async def evaluate_quiz_answers(
+        self, 
+        submission: QuizAnswerSubmission,
+        quiz_data: QuizOutput
+    ) -> QuizResult:
+        """
+        Evaluate user's quiz answers using AI for open-ended questions.
+        
+        Args:
+            submission: User's submitted answers
+            quiz_data: Original quiz data with correct answers
+            
+        Returns:
+            QuizResult with detailed feedback
+        """
+        # Initialize marking model
+        self._initialize_marking_model()
+        
+        # Resolve user_id if needed
+        user_id = submission.user_id
+        internal_user_id = user_id
+        
+        if user_id.startswith("user_"):
+            user_service = UserService()
+            user = await user_service.get_user_by_clerk_id(user_id)
+            if user:
+                internal_user_id = user["id"]
+        
+        question_results = []
+        total_marks_earned = 0
+        correct_count = 0
+        
+        # Create a mapping of question_id to question data
+        questions_map = {q.question_id: q for q in quiz_data.questions}
+        
+        for answer_data in submission.answers:
+            question_id = answer_data.get("question_id")
+            user_answer = answer_data.get("user_answer", "")
+            file_upload = answer_data.get("file_upload")
+            
+            if question_id not in questions_map:
+                continue
+            
+            question = questions_map[question_id]
+            marks_possible = question.marks
+            
+            # Generate detailed solution using marking model (if not already present)
+            if not question.solution_steps or not question.explanation:
+                solution_prompt = f"""Generate a detailed solution for this math question:
+
+Question: {question.question_text}
+Correct Answer: {question.correct_answer}
+Topic: {question.topic}
+Difficulty: {question.difficulty}
+
+Provide:
+1. Step-by-step solution (3-5 clear steps) - use plain text, avoid LaTeX backslashes
+2. Explanation of the concept and approach
+3. Common mistakes students make (2-3 points)
+
+IMPORTANT: In the JSON response, use double backslashes (\\\\) for any LaTeX notation to ensure proper JSON encoding.
+For example: "Integrate \\\\int x^2 dx" not "Integrate \\int x^2 dx"
+
+Return as JSON:
+{{
+    "solution_steps": ["step 1", "step 2", ...],
+    "explanation": "explanation text",
+    "common_mistakes": ["mistake 1", "mistake 2", ...]
+}}"""
+                
+                try:
+                    solution_response = self.marking_model.invoke(solution_prompt)
+                    solution_content = solution_response.content
+                    
+                    # Parse JSON
+                    if "```json" in solution_content:
+                        solution_content = solution_content.split("```json")[1].split("```")[0].strip()
+                    elif "```" in solution_content:
+                        solution_content = solution_content.split("```")[1].split("```")[0].strip()
+                    
+                    # Use strict=False to handle escape sequences better
+                    solution_data = json.loads(solution_content, strict=False)
+                    question.solution_steps = solution_data.get("solution_steps", [])
+                    question.explanation = solution_data.get("explanation", "")
+                    question.common_mistakes = solution_data.get("common_mistakes", [])
+                except json.JSONDecodeError as je:
+                    print(f"Error generating solution details (JSON): {je}")
+                    print(f"Content was: {solution_content[:200]}...")
+                    question.solution_steps = ["Solution details will be provided."]
+                    question.explanation = "Explanation will be provided."
+                    question.common_mistakes = []
+                except Exception as e:
+                    print(f"Error generating solution details: {e}")
+                    question.solution_steps = ["Solution details will be provided."]
+                    question.explanation = "Explanation will be provided."
+                    question.common_mistakes = []
+            
+            # Evaluate based on question type
+            if question.question_type == QuestionType.MULTIPLE_CHOICE:
+                # Simple exact match for multiple choice
+                is_correct = user_answer.upper() == question.correct_answer.upper()
+                marks_earned = marks_possible if is_correct else 0
+                
+                if is_correct:
+                    correct_count += 1
+                    feedback = f"Correct! {question.explanation}"
+                else:
+                    feedback = f"Incorrect. The correct answer is {question.correct_answer}. {question.explanation}"
+            
+            else:  # OPEN_ENDED
+                # Check if file was uploaded
+                file_info = ""
+                if file_upload:
+                    file_info = f"\n\nNote: Student uploaded a file ({file_upload.get('file_name', 'unknown')}) with their working. Consider this in your evaluation."
+                
+                # Use AI to evaluate open-ended answers
+                eval_prompt = f"""Evaluate this student's answer to an open-ended math question.
+
+Question: {question.question_text}
+Correct Answer: {question.correct_answer}
+Solution Steps: {' '.join(question.solution_steps)}
+Student's Answer: {user_answer}{file_info}
+Maximum Marks: {marks_possible}
+
+Criteria for marking:
+1. Correctness of final answer (40%)
+2. Working steps shown (30%)
+3. Mathematical notation and clarity (20%)
+4. Logical reasoning (10%)
+
+Provide:
+1. Marks earned (0 to {marks_possible})
+2. Whether the answer is substantially correct (yes/no)
+3. Detailed feedback on what was done well and what needs improvement
+4. Specific points where marks were deducted
+
+Return your evaluation in this JSON format:
+{{
+    "marks_earned": <number>,
+    "is_correct": <true/false>,
+    "feedback": "<detailed feedback>",
+    "strengths": ["<strength 1>", "<strength 2>"],
+    "areas_to_improve": ["<improvement 1>", "<improvement 2>"]
+}}"""
+                
+                try:
+                    eval_response = self.marking_model.invoke(eval_prompt)
+                    eval_content = eval_response.content
+                    
+                    # Try to parse JSON from response
+                    # Remove markdown code blocks if present
+                    if "```json" in eval_content:
+                        eval_content = eval_content.split("```json")[1].split("```")[0].strip()
+                    elif "```" in eval_content:
+                        eval_content = eval_content.split("```")[1].split("```")[0].strip()
+                    
+                    # Fix escape sequences before parsing JSON
+                    # Replace literal \n, \t, etc. with proper escape sequences
+                    eval_content = eval_content.replace('\\n', '\\\\n').replace('\\t', '\\\\t').replace('\\r', '\\\\r')
+                    
+                    eval_result = json.loads(eval_content, strict=False)
+                    
+                    # Convert to int to match schema (round to nearest integer)
+                    marks_earned = int(round(min(eval_result.get("marks_earned", 0), marks_possible)))
+                    is_correct = eval_result.get("is_correct", False)
+                    feedback = eval_result.get("feedback", "Answer evaluated.")
+                    
+                    if is_correct:
+                        correct_count += 1
+                    
+                except Exception as e:
+                    print(f"Error evaluating open-ended question: {e}")
+                    # Fallback: Simple keyword matching
+                    correct_answer_lower = question.correct_answer.lower()
+                    user_answer_lower = user_answer.lower()
+                    
+                    # Check if key elements are present
+                    keywords = correct_answer_lower.split()
+                    matches = sum(1 for kw in keywords if kw in user_answer_lower)
+                    similarity = matches / len(keywords) if keywords else 0
+                    
+                    if similarity > 0.7:
+                        is_correct = True
+                        marks_earned = marks_possible
+                        correct_count += 1
+                        feedback = "Your answer contains the key elements of the correct solution."
+                    elif similarity > 0.4:
+                        is_correct = False
+                        marks_earned = int(marks_possible * 0.5)
+                        feedback = "Your answer is partially correct but missing some key elements."
+                    else:
+                        is_correct = False
+                        marks_earned = 0
+                        feedback = "Your answer needs more work. Please review the solution steps."
+            
+            total_marks_earned += marks_earned
+            
+            # Create question result
+            question_result = QuestionResult(
+                question_id=question_id,
+                is_correct=is_correct,
+                user_answer=user_answer,
+                correct_answer=question.correct_answer,
+                marks_earned=marks_earned,
+                marks_possible=marks_possible,
+                ai_feedback=feedback,
+                solution_steps=question.solution_steps
+            )
+            question_results.append(question_result)
+        
+        # Calculate overall statistics
+        total_marks_possible = quiz_data.total_marks
+        percentage_score = (total_marks_earned / total_marks_possible * 100) if total_marks_possible > 0 else 0
+        
+        # Generate overall feedback
+        overall_feedback = await self._generate_overall_feedback(
+            quiz_data=quiz_data,
+            question_results=question_results,
+            percentage_score=percentage_score
+        )
+        
+        # Identify areas to improve and strengths
+        areas_to_improve = []
+        areas_of_strength = []
+        
+        for result in question_results:
+            question = questions_map[result.question_id]
+            if result.is_correct:
+                if question.topic not in areas_of_strength:
+                    areas_of_strength.append(question.topic)
+            else:
+                if question.topic not in areas_to_improve:
+                    areas_to_improve.append(question.topic)
+        
+        # Generate personalization note now that quiz is complete
+        if not quiz_data.personalization_note:
+            personalization_prompt = f"""Generate a brief personalization note for this completed quiz:
+
+Quiz Title: {quiz_data.quiz_title}
+Score: {percentage_score:.1f}%
+Correct: {correct_count}/{quiz_data.total_questions}
+Strong Areas: {', '.join(areas_of_strength) if areas_of_strength else 'None yet'}
+Areas to Improve: {', '.join(areas_to_improve) if areas_to_improve else 'None'}
+
+Provide a 1-2 sentence personalized note about how this quiz addressed the student's learning needs and what to focus on next."""
+            
+            try:
+                personalization_response = self.marking_model.invoke(personalization_prompt)
+                quiz_data.personalization_note = personalization_response.content.strip()
+            except Exception as e:
+                print(f"Error generating personalization note: {e}")
+                quiz_data.personalization_note = f"This quiz covered {', '.join(quiz_data.topics_covered)}. Continue practicing to strengthen your understanding."
+        
+        # Create quiz result
+        quiz_result = QuizResult(
+            quiz_id=submission.quiz_id,
+            user_id=submission.user_id,
+            total_questions=quiz_data.total_questions,
+            correct_answers=correct_count,
+            total_marks_earned=total_marks_earned,
+            total_marks_possible=total_marks_possible,
+            percentage_score=round(percentage_score, 2),
+            time_taken_minutes=None,  # Can be tracked on frontend
+            question_results=question_results,
+            overall_feedback=overall_feedback,
+            areas_to_improve=areas_to_improve,
+            areas_of_strength=areas_of_strength,
+            completed_at=datetime.now()
+        )
+        
+        # Update user's AI personalization based on quiz performance
+        await self._update_personalization_from_quiz(
+            user_id=internal_user_id,
+            quiz_result=quiz_result
+        )
+        
+        return quiz_result
+    
+    async def _generate_overall_feedback(
+        self,
+        quiz_data: QuizOutput,
+        question_results: List[QuestionResult],
+        percentage_score: float
+    ) -> str:
+        """Generate overall feedback for the quiz."""
+        if percentage_score >= 80:
+            base_feedback = "Excellent work! You have a strong understanding of the topics covered."
+        elif percentage_score >= 60:
+            base_feedback = "Good effort! You're making progress but there's room for improvement."
+        elif percentage_score >= 40:
+            base_feedback = "You're on the right track, but you need more practice with these topics."
+        else:
+            base_feedback = "Keep practicing! Review the solution steps carefully and try similar problems."
+        
+        return base_feedback
+    
+    async def _update_personalization_from_quiz(
+        self,
+        user_id: str,
+        quiz_result: QuizResult
+    ):
+        """Update user's AI personalization based on quiz performance."""
+        try:
+            # Prepare update data
+            update_data = AIPersonalizationUpdate(
+                weak_areas=quiz_result.areas_to_improve,
+                strong_areas=quiz_result.areas_of_strength,
+                summary=f"Quiz completed with {quiz_result.percentage_score:.1f}% score. "
+                        f"{quiz_result.correct_answers}/{quiz_result.total_questions} correct.",
+                specific_recommendations=quiz_result.overall_feedback
+            )
+            
+            # Update personalization (parameter is 'data', not 'update_data')
+            await self.ai_personalization_service.update_personalization(
+                user_id=user_id,
+                data=update_data
+            )
+        except Exception as e:
+            print(f"Error updating personalization: {e}")
+            # Don't fail the quiz submission if personalization update fails
