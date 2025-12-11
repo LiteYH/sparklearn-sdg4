@@ -8,9 +8,11 @@ The agent streams responses in real-time for better user experience.
 
 from typing import AsyncGenerator, Dict, Any, List
 from langchain.agents import create_agent
+from langchain.agents.middleware import SummarizationMiddleware
 from langchain.chat_models import init_chat_model
 from app.core.config import settings
 import json
+from langchain_google_genai import ChatGoogleGenerativeAI
 
 
 class MathTutorChatbot:
@@ -27,13 +29,13 @@ class MathTutorChatbot:
     def __init__(self):
         """Initialize the math tutor chatbot with LangChain 1.0 components."""
         # Initialize the chat model using LangChain 1.0 API
-        model = init_chat_model(
-            f"google_genai/{settings.GEMINI_MODEL_NAME}",
+        model = ChatGoogleGenerativeAI(
+            model=f"{settings.GEMINI_MODEL_NAME}",
             temperature=0.7,
             google_api_key=settings.GOOGLE_API_KEY,
         )
         
-        self.system_prompt = """You are a friendly and patient Malaysian secondary school mathematics tutor. Your role is to help students understand mathematical concepts and solve problems effectively.
+        self.system_prompt = """You are a friendly and patient Malaysian secondary school mathematics tutor. Your role is to help students understand mathematical concepts and solve problems effectively. Strictly follow the language user used (Malay , English or Mandarin )
 
 Key guidelines:
 1. Be warm, encouraging, and culturally aware of Malaysian education context
@@ -60,6 +62,14 @@ Remember: You're not just solving problems - you're building understanding and c
             model=model,
             tools=[],  # No tools needed for basic tutoring
             system_prompt=self.system_prompt,
+            middleware=[
+                # Automatically summarize conversation when it gets too long
+                # This helps maintain context while keeping token usage reasonable
+                SummarizationMiddleware(
+                    model=model,
+                    max_tokens_before_summary=2000  # Summarize after ~2000 tokens
+                )
+            ]
         )
 
     def _format_messages(self, chat_history: List[Dict[str, str]]) -> List[Dict[str, str]]:

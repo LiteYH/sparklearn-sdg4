@@ -1,53 +1,31 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { UserButton } from "@clerk/clerk-react";
-import { ArrowLeft, Send, Bot, User } from "lucide-react";
-
-interface Message {
-  id: number;
-  text: string;
-  sender: "user" | "bot";
-  timestamp: Date;
-}
+import { ArrowLeft, Send, Bot, User, Loader2, AlertCircle } from "lucide-react";
+import { useChatbot } from "@/hooks/useChatbot";
+import { MathMessage } from "@/components/MathMessage";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export default function Chat() {
   const navigate = useNavigate();
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 1,
-      text: "Hello! I'm your AI tutor. How can I help you today?",
-      sender: "bot",
-      timestamp: new Date(),
-    },
-  ]);
   const [inputValue, setInputValue] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const { messages, isStreaming, error, sendMessage } = useChatbot();
 
-  const handleSend = () => {
-    if (!inputValue.trim()) return;
+  // Auto-scroll to bottom when new messages arrive
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
-    const userMessage: Message = {
-      id: messages.length + 1,
-      text: inputValue,
-      sender: "user",
-      timestamp: new Date(),
-    };
-
-    setMessages([...messages, userMessage]);
+  const handleSend = async () => {
+    if (!inputValue.trim() || isStreaming) return;
+    
+    const messageToSend = inputValue;
     setInputValue("");
-
-    // Simulate bot response
-    setTimeout(() => {
-      const botMessage: Message = {
-        id: messages.length + 2,
-        text: "That's a great question! Let me help you understand that better. Could you provide more details about what you're struggling with?",
-        sender: "bot",
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, botMessage]);
-    }, 1000);
+    await sendMessage(messageToSend);
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -97,21 +75,43 @@ export default function Chat() {
         {/* Messages */}
         <div className="flex-1 container mx-auto px-4 py-6 overflow-y-auto">
           <div className="max-w-4xl mx-auto space-y-4">
-            {messages.map((message) => (
+            {/* Welcome message */}
+            {messages.length === 0 && (
+              <div className="flex gap-3">
+                <div className="w-12 h-12 flex items-center justify-center flex-shrink-0 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] bg-purple-400">
+                  <Bot size={24} className="text-black" />
+                </div>
+                <Card className="max-w-[80%] p-4 border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] bg-white text-black">
+                  <p className="text-sm leading-relaxed font-bold">
+                    Hello! I'm your friendly Malaysian math tutor! 👋
+                    <br /><br />
+                    I can help you with:
+                    <br />• Form 1-5 mathematics (algebra, geometry, calculus, statistics, etc.)
+                    <br />• Step-by-step problem solving
+                    <br />• Understanding mathematical concepts
+                    <br /><br />
+                    Feel free to ask me anything lah! 😊
+                  </p>
+                </Card>
+              </div>
+            )}
+
+            {/* Chat messages */}
+            {messages.map((message, index) => (
               <div
-                key={message.id}
+                key={index}
                 className={`flex gap-3 ${
-                  message.sender === "user" ? "flex-row-reverse" : "flex-row"
+                  message.role === "user" ? "flex-row-reverse" : "flex-row"
                 }`}
               >
                 <div
                   className={`w-12 h-12 flex items-center justify-center flex-shrink-0 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] ${
-                    message.sender === "user"
+                    message.role === "user"
                       ? "bg-pink-400"
                       : "bg-purple-400"
                   }`}
                 >
-                  {message.sender === "user" ? (
+                  {message.role === "user" ? (
                     <User size={24} className="text-black" />
                   ) : (
                     <Bot size={24} className="text-black" />
@@ -120,23 +120,56 @@ export default function Chat() {
 
                 <Card
                   className={`max-w-[80%] p-4 border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] ${
-                    message.sender === "user"
+                    message.role === "user"
                       ? "bg-pink-400 text-black"
                       : "bg-white text-black"
                   }`}
                 >
-                  <p className="text-sm leading-relaxed font-bold">{message.text}</p>
-                  <p
-                    className="text-xs mt-2 font-bold"
-                  >
-                    {message.timestamp.toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </p>
+                  {message.role === "user" ? (
+                    <p className="text-sm leading-relaxed font-bold whitespace-pre-wrap">
+                      {message.content}
+                    </p>
+                  ) : (
+                    <MathMessage 
+                      content={message.content} 
+                      className="text-sm leading-relaxed font-bold"
+                    />
+                  )}
+                  {message.content && (
+                    <p className="text-xs mt-2 font-bold opacity-70">
+                      {new Date().toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </p>
+                  )}
                 </Card>
               </div>
             ))}
+
+            {/* Streaming indicator - only show when waiting for first chunk */}
+            {isStreaming && messages.length > 0 && messages[messages.length - 1].role === 'assistant' && !messages[messages.length - 1].content && (
+              <div className="flex gap-3">
+                <div className="w-12 h-12 flex items-center justify-center flex-shrink-0 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] bg-purple-400">
+                  <Loader2 size={24} className="text-black animate-spin" />
+                </div>
+                <Card className="p-4 border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] bg-white text-black">
+                  <p className="text-sm font-bold">Thinking...</p>
+                </Card>
+              </div>
+            )}
+
+            {/* Error message */}
+            {error && (
+              <Alert className="border-4 border-black bg-red-100 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription className="font-bold">
+                  {error}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <div ref={messagesEndRef} />
           </div>
         </div>
 
@@ -145,19 +178,24 @@ export default function Chat() {
           <div className="container mx-auto px-4 py-4">
             <div className="max-w-4xl mx-auto flex gap-3">
               <Input
-                placeholder="Ask me anything about your lessons..."
+                placeholder="Ask me anything about math... e.g., 'What is the quadratic formula?'"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyPress={handleKeyPress}
                 className="flex-1 h-14 bg-white border-4 border-black text-black placeholder:text-gray-600 font-bold shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+                disabled={isStreaming}
               />
               <Button
                 size="icon"
                 className="h-14 w-14 bg-green-400 hover:bg-green-300 text-black border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] transition-all disabled:opacity-50"
                 onClick={handleSend}
-                disabled={!inputValue.trim()}
+                disabled={!inputValue.trim() || isStreaming}
               >
-                <Send size={24} />
+                {isStreaming ? (
+                  <Loader2 size={24} className="animate-spin" />
+                ) : (
+                  <Send size={24} />
+                )}
               </Button>
             </div>
           </div>
