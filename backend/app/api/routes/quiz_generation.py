@@ -264,26 +264,70 @@ async def submit_quiz_answers(
         result = await service.evaluate_quiz_answers(submission, quiz_data)
         print(f"Evaluation complete. Score: {result.percentage_score}%")
         
-        # Check and award badges after quiz completion
+        # Save quiz result to database and update user stats
         try:
             # Get internal user ID from Clerk ID
             from app.services.user_service import UserService
+            from app.services.quiz_result_service import QuizResultService
+            from app.schemas.quiz_result import QuizResultCreate, QuizType, DifficultyLevel
+            
             user_service = UserService()
             internal_user = await user_service.get_user_by_clerk_id(user_id)
             
             if internal_user:
                 internal_user_id = internal_user["id"]
+                
+                # Determine quiz type and difficulty from quiz data or default values
+                # For custom generated quizzes, we'll use 'regular' type
+                quiz_type = QuizType.REGULAR
+                
+                # Determine difficulty based on quiz difficulty distribution or default to medium
+                difficulty_dist = quiz_data.difficulty_distribution
+                if difficulty_dist.get("hard", 0) > difficulty_dist.get("easy", 0) and difficulty_dist.get("hard", 0) > difficulty_dist.get("medium", 0):
+                    difficulty = DifficultyLevel.HARD
+                elif difficulty_dist.get("easy", 0) > difficulty_dist.get("medium", 0):
+                    difficulty = DifficultyLevel.EASY
+                else:
+                    difficulty = DifficultyLevel.MEDIUM
+                
+                # Calculate accuracy percentage
+                accuracy = (result.correct_answers / result.total_questions * 100) if result.total_questions > 0 else 0
+                
+                # Create quiz result for database
+                quiz_result_data = QuizResultCreate(
+                    quiz_type=quiz_type,
+                    difficulty=difficulty,
+                    total_questions=result.total_questions,
+                    correct_answers=result.correct_answers,
+                    score=result.total_marks_earned,
+                    accuracy=round(accuracy, 2),
+                    time_taken=result.time_taken_minutes * 60 if result.time_taken_minutes else None  # Convert to seconds
+                )
+                
+                # Save to database
+                quiz_result_service = QuizResultService()
+                saved_result = await quiz_result_service.create_quiz_result(internal_user_id, quiz_result_data)
+                print(f"Quiz result saved to database with ID: {saved_result['id']}")
+                
+                # Update user points and streak
+                points_earned = result.total_marks_earned
+                await user_service.update_user_points(internal_user_id, points_earned)
+                print(f"Updated user points: +{points_earned}")
+                
+                # Check and award badges after quiz completion
                 badge_service = BadgeService()
                 newly_awarded = await badge_service.check_and_award_badges(internal_user_id)
                 if newly_awarded:
-                    print(f"Awarded {len(newly_awarded)} new badges to user {internal_user_id}")
+                    print(f"Awarded {len(newly_awarded)} new badges: {[b['name'] for b in newly_awarded]}")
                 else:
-                    print(f"No new badges awarded to user {internal_user_id}")
+                    print(f"No new badges awarded")
             else:
                 print(f"Warning: Could not find internal user ID for Clerk ID {user_id}")
-        except Exception as badge_error:
-            print(f"Warning: Failed to check/award badges: {badge_error}")
-            # Don't fail the quiz submission if badge update fails
+        except Exception as save_error:
+            print(f"Warning: Failed to save quiz result or update user stats: {save_error}")
+            import traceback
+            traceback.print_exc()
+            # Don't fail the quiz submission if database save fails, but user should be notified
         
         return result
         

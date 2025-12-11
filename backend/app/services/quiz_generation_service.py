@@ -796,14 +796,86 @@ Provide a 1-2 sentence personalized note about how this quiz addressed the stude
     ):
         """Update user's AI personalization based on quiz performance."""
         try:
-            # Prepare update data
-            update_data = AIPersonalizationUpdate(
-                weak_areas=quiz_result.areas_to_improve,
-                strong_areas=quiz_result.areas_of_strength,
-                summary=f"Quiz completed with {quiz_result.percentage_score:.1f}% score. "
-                        f"{quiz_result.correct_answers}/{quiz_result.total_questions} correct.",
-                specific_recommendations=quiz_result.overall_feedback
-            )
+            # Get existing personalization to merge with new data
+            existing_personalization = await self.ai_personalization_service.get_personalization(user_id)
+            
+            if existing_personalization:
+                # Merge weak areas - add new ones, keep relevant old ones
+                existing_weak = existing_personalization.get("weak_areas", [])
+                new_weak = quiz_result.areas_to_improve
+                
+                # Merge strong areas - add new ones, keep relevant old ones
+                existing_strong = existing_personalization.get("strong_areas", [])
+                new_strong = quiz_result.areas_of_strength
+                
+                # Remove topics from weak if now strong, and vice versa
+                merged_weak = list(set(existing_weak + new_weak) - set(new_strong))
+                merged_strong = list(set(existing_strong + new_strong) - set(new_weak))
+                
+                # Generate AI-enhanced summary that considers previous advice
+                ai_summary_prompt = f"""You are updating a student's personalized learning profile. Create a concise summary that integrates their historical performance with the latest quiz results.
+
+PREVIOUS PERSONALIZATION:
+Summary: {existing_personalization.get('summary', 'No previous data')}
+Previous Weak Areas: {', '.join(existing_weak) if existing_weak else 'None'}
+Previous Strong Areas: {', '.join(existing_strong) if existing_strong else 'None'}
+Previous Recommendations: {existing_personalization.get('specific_recommendations', 'None')}
+
+LATEST QUIZ PERFORMANCE:
+Score: {quiz_result.percentage_score:.1f}%
+Correct: {quiz_result.correct_answers}/{quiz_result.total_questions}
+New Weak Areas: {', '.join(new_weak) if new_weak else 'None'}
+New Strong Areas: {', '.join(new_strong) if new_strong else 'None'}
+
+Generate:
+1. An updated summary (2-3 sentences) that acknowledges progress/regression
+2. Specific recommendations (2-3 sentences) for next steps
+
+Return as JSON:
+{{
+    "summary": "<updated summary considering both historical and new data>",
+    "specific_recommendations": "<actionable recommendations for improvement>"
+}}"""
+                
+                try:
+                    # Initialize marking model if not already done
+                    self._initialize_marking_model()
+                    
+                    ai_response = self.marking_model.invoke(ai_summary_prompt)
+                    ai_content = ai_response.content
+                    
+                    # Parse JSON response
+                    if "```json" in ai_content:
+                        ai_content = ai_content.split("```json")[1].split("```")[0].strip()
+                    elif "```" in ai_content:
+                        ai_content = ai_content.split("```")[1].split("```")[0].strip()
+                    
+                    ai_data = json.loads(ai_content, strict=False)
+                    summary = ai_data.get("summary", f"Quiz completed with {quiz_result.percentage_score:.1f}% score.")
+                    recommendations = ai_data.get("specific_recommendations", quiz_result.overall_feedback)
+                    
+                except Exception as e:
+                    print(f"Error generating AI summary: {e}")
+                    # Fallback to simple summary
+                    summary = f"Latest quiz: {quiz_result.percentage_score:.1f}% ({quiz_result.correct_answers}/{quiz_result.total_questions} correct). {existing_personalization.get('summary', '')}"
+                    recommendations = quiz_result.overall_feedback
+                
+                # Prepare comprehensive update data
+                update_data = AIPersonalizationUpdate(
+                    weak_areas=merged_weak,
+                    strong_areas=merged_strong,
+                    summary=summary,
+                    specific_recommendations=recommendations
+                )
+            else:
+                # No existing data - create initial personalization
+                update_data = AIPersonalizationUpdate(
+                    weak_areas=quiz_result.areas_to_improve,
+                    strong_areas=quiz_result.areas_of_strength,
+                    summary=f"First quiz completed with {quiz_result.percentage_score:.1f}% score. "
+                            f"{quiz_result.correct_answers}/{quiz_result.total_questions} correct.",
+                    specific_recommendations=quiz_result.overall_feedback
+                )
             
             # Update personalization (parameter is 'data', not 'update_data')
             await self.ai_personalization_service.update_personalization(
@@ -812,4 +884,6 @@ Provide a 1-2 sentence personalized note about how this quiz addressed the stude
             )
         except Exception as e:
             print(f"Error updating personalization: {e}")
+            import traceback
+            traceback.print_exc()
             # Don't fail the quiz submission if personalization update fails

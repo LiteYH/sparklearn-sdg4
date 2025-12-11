@@ -372,28 +372,6 @@ export default function GenerateQuiz() {
               )}
             </Card>
 
-            {/* AI Features */}
-            <Card className="bg-gradient-to-br from-pink-400 to-purple-400 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-6">
-              <div className="space-y-3">
-                <h3 className="font-black uppercase text-lg text-black">AI Features</h3>
-                <div className="space-y-2">
-                  {[
-                    "Personalized to your learning history",
-                    "Focus on your weak areas",
-                    "Malaysian SPM curriculum aligned",
-                    "Instant AI grading & feedback",
-                    "Solution steps provided"
-                  ].map((feature, idx) => (
-                    <div key={idx} className="flex items-center gap-2 text-black">
-                      <div className="w-6 h-6 bg-yellow-300 border-2 border-black rounded-full flex items-center justify-center font-black text-xs">
-                        ✓
-                      </div>
-                      <span className="font-bold text-sm">{feature}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Card>
           </div>
         </div>
       </div>

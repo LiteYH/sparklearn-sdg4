@@ -131,6 +131,34 @@ async def submit_daily_question_answer(
             answer_data.user_answer
         )
         
+        # Save daily question result to database
+        try:
+            from app.services.quiz_result_service import QuizResultService
+            from app.schemas.quiz_result import QuizResultCreate, QuizType, DifficultyLevel
+            
+            # Determine difficulty from question data
+            question_difficulty = answer_data.question_data.get("difficulty", "medium")
+            if question_difficulty not in ["easy", "medium", "hard"]:
+                question_difficulty = "medium"
+            
+            # Create quiz result for daily question
+            quiz_result_data = QuizResultCreate(
+                quiz_type=QuizType.DAILY,
+                difficulty=DifficultyLevel(question_difficulty),
+                total_questions=1,
+                correct_answers=1 if result["is_correct"] else 0,
+                score=10 if result["is_correct"] else 0,
+                accuracy=100.0 if result["is_correct"] else 0.0,
+                time_taken=None  # Can be tracked on frontend if needed
+            )
+            
+            quiz_result_service = QuizResultService()
+            saved_result = await quiz_result_service.create_quiz_result(user_id, quiz_result_data)
+            print(f"Daily question result saved to database with ID: {saved_result['id']}")
+        except Exception as save_error:
+            print(f"Warning: Failed to save daily question result: {save_error}")
+            # Don't fail the submission if database save fails
+        
         # Update user stats if correct
         points_earned = 0
         streak_updated = False
