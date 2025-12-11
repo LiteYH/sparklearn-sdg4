@@ -132,7 +132,7 @@ const Index = () => {
         parallaxOn={true}
       />
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-black/30 via-gray-900/30 to-black/30 border-b border-white/10 z-10">
+      <section className="relative overflow-hidden bg-black border-b-8 border-white z-10">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgba(59,130,246,0.15),transparent_60%)] pointer-events-none" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(168,85,247,0.1),transparent_60%)] pointer-events-none" />
         <div className="container mx-auto px-4 py-20 md:py-32 relative z-10">
@@ -140,59 +140,64 @@ const Index = () => {
             <div className="space-y-10">
               <div className="space-y-8">
                 <div className="flex justify-center">
-                  <div className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-blue-500/10 text-blue-300 text-base font-medium border border-blue-500/20 backdrop-blur-sm">
-                    <BookOpen size={18} />
+                  <div className="inline-flex items-center gap-2 px-6 py-3 bg-cyan-400 text-black text-base font-black border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] uppercase transform -rotate-2">
+                    <BookOpen size={18} className="font-bold" />
                     {t.sdgBadge}
                   </div>
                 </div>
-                <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold leading-tight text-white">
+                <h1 className="text-5xl md:text-7xl lg:text-8xl font-black leading-tight text-white drop-shadow-[4px_4px_0px_rgba(0,0,0,1)]">
                   {t.heroTitle}
-                  <span className="bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">{t.heroHighlight}</span>
+                  <span className="text-yellow-400 drop-shadow-[4px_4px_0px_rgba(0,0,0,1)]">{t.heroHighlight}</span>
                 </h1>
-                <p className="text-xl md:text-2xl text-gray-300 leading-relaxed max-w-3xl mx-auto">
+                <p className="text-xl md:text-2xl text-white leading-relaxed max-w-3xl mx-auto font-bold">
                   {t.heroDescription}
                 </p>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button size="lg" onClick={handleGetStarted} className="cursor-target bg-gradient-to-r from-gray-700/90 to-gray-800/90 hover:from-gray-600/90 hover:to-gray-700/90 text-white border border-gray-600/50 hover:border-gray-500/60 shadow-lg shadow-gray-900/50 px-8 py-4 text-lg transition-all duration-300">
+                <Button 
+                  size="lg" 
+                  onClick={handleGetStarted} 
+                  className="cursor-target bg-pink-400 hover:bg-pink-300 text-black font-black uppercase text-lg px-8 py-6 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
+                >
                   {t.getStarted}
-                  <ArrowRight size={20} />
+                  <ArrowRight size={20} className="font-bold" />
                 </Button>
-                <Button variant="outline" size="lg" className="cursor-target border-white/20 text-white hover:bg-white/10 hover:text-white px-8 py-4 text-lg">
+                <Button 
+                  size="lg" 
+                  className="cursor-target bg-white hover:bg-gray-100 text-black font-black uppercase text-lg px-8 py-6 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
+                >
                   {t.learnMore}
                 </Button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-8 border-t border-white/10 max-w-2xl mx-auto">
-                <div className="text-center">
-                  <p className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">10,000+</p>
-                  <p className="text-base text-gray-400 mt-2">{t.students}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-8 max-w-2xl mx-auto">
+                <div className="bg-blue-400 border-4 border-black p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transform rotate-1">
+                  <p className="text-4xl md:text-5xl font-black text-black">10,000+</p>
+                  <p className="text-base text-black font-black uppercase mt-2">{t.students}</p>
                 </div>
-                <div className="text-center">
-                  <p className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent">500+</p>
-                  <p className="text-base text-gray-400 mt-2">{t.lessons}</p>
+                <div className="bg-green-400 border-4 border-black p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transform -rotate-1">
+                  <p className="text-4xl md:text-5xl font-black text-black">500+</p>
+                  <p className="text-base text-black font-black uppercase mt-2">{t.lessons}</p>
                 </div>
-                <div className="text-center">
-                  <p className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">98%</p>
-                  <p className="text-base text-gray-400 mt-2">{t.successRate}</p>
+                <div className="bg-purple-400 border-4 border-black p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transform rotate-1">
+                  <p className="text-4xl md:text-5xl font-black text-black">98%</p>
+                  <p className="text-base text-black font-black uppercase mt-2">{t.successRate}</p>
                 </div>
               </div>
             </div>
-
-
           </div>
         </div>
       </section>
 
       {/* Features Section */}
-      <section className="relative py-20 bg-gradient-to-br from-black/30 via-gray-900/30 to-black/30 z-10">
+      <section className="relative py-20 bg-black border-b-8 border-white z-10">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_40%,rgba(59,130,246,0.1),transparent_50%)] pointer-events-none" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_60%,rgba(168,85,247,0.1),transparent_50%)] pointer-events-none" />
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold mb-4 text-white">{t.whyChoose}</h2>
-            <p className="text-lg text-gray-300 max-w-2xl mx-auto">
+            <h2 className="text-4xl md:text-5xl font-black mb-4 text-white uppercase drop-shadow-[4px_4px_0px_rgba(0,0,0,1)]">{t.whyChoose}</h2>
+            <p className="text-lg text-white font-bold max-w-2xl mx-auto">
               {t.whyChooseDesc}
             </p>
           </div>
@@ -201,39 +206,45 @@ const Index = () => {
           {/* Left side - Text Content */}
           <div className="space-y-8 order-2 lg:order-1">
             <div className="space-y-6">
-              <div className="cursor-target flex items-start space-x-4 p-6 rounded-xl hover:bg-white/5 transition-all duration-300 group border border-white/5 hover:border-blue-500/30">
-                <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500/20 to-blue-600/10 flex items-center justify-center shrink-0 mt-1 group-hover:shadow-lg group-hover:shadow-blue-500/25 transition-all duration-300">
-                  <BookOpen size={24} className="text-blue-400 group-hover:text-blue-300" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold mb-2 text-white group-hover:text-blue-300 transition-colors">{t.adaptiveLearning}</h3>
-                  <p className="text-gray-300 leading-relaxed group-hover:text-gray-200 transition-colors">
-                    {t.adaptiveLearningDesc}
-                  </p>
-                </div>
-              </div>
-
-              <div className="cursor-target flex items-start space-x-4 p-6 rounded-xl hover:bg-white/5 transition-all duration-300 group border border-white/5 hover:border-green-500/30">
-                <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-green-500/20 to-green-600/10 flex items-center justify-center shrink-0 mt-1 group-hover:shadow-lg group-hover:shadow-green-500/25 transition-all duration-300">
-                  <Trophy size={24} className="text-green-400 group-hover:text-green-300" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold mb-2 text-white group-hover:text-green-300 transition-colors">{t.trackProgress}</h3>
-                  <p className="text-gray-300 leading-relaxed group-hover:text-gray-200 transition-colors">
-                    {t.trackProgressDesc}
-                  </p>
+              <div className="cursor-target bg-blue-400 border-4 border-black p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-4px] transition-all duration-300 transform -rotate-1 hover:rotate-0">
+                <div className="flex items-start space-x-4">
+                  <div className="w-14 h-14 bg-black border-4 border-white flex items-center justify-center shrink-0 mt-1 shadow-[4px_4px_0px_0px_rgba(255,255,255,0.5)]">
+                    <BookOpen size={28} className="text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-2xl font-black mb-2 text-black uppercase">{t.adaptiveLearning}</h3>
+                    <p className="text-black leading-relaxed font-bold">
+                      {t.adaptiveLearningDesc}
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              <div className="cursor-target flex items-start space-x-4 p-6 rounded-xl hover:bg-white/5 transition-all duration-300 group border border-white/5 hover:border-purple-500/30">
-                <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-500/20 to-purple-600/10 flex items-center justify-center shrink-0 mt-1 group-hover:shadow-lg group-hover:shadow-purple-500/25 transition-all duration-300">
-                  <Users size={24} className="text-purple-400 group-hover:text-purple-300" />
+              <div className="cursor-target bg-green-400 border-4 border-black p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-4px] transition-all duration-300 transform rotate-1 hover:rotate-0">
+                <div className="flex items-start space-x-4">
+                  <div className="w-14 h-14 bg-black border-4 border-white flex items-center justify-center shrink-0 mt-1 shadow-[4px_4px_0px_0px_rgba(255,255,255,0.5)]">
+                    <Trophy size={28} className="text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-2xl font-black mb-2 text-black uppercase">{t.trackProgress}</h3>
+                    <p className="text-black leading-relaxed font-bold">
+                      {t.trackProgressDesc}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-xl font-bold mb-2 text-white group-hover:text-purple-300 transition-colors">{t.aiTutor}</h3>
-                  <p className="text-gray-300 leading-relaxed group-hover:text-gray-200 transition-colors">
-                    {t.aiTutorDesc}
-                  </p>
+              </div>
+
+              <div className="cursor-target bg-purple-400 border-4 border-black p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[-4px] transition-all duration-300 transform -rotate-1 hover:rotate-0">
+                <div className="flex items-start space-x-4">
+                  <div className="w-14 h-14 bg-black border-4 border-white flex items-center justify-center shrink-0 mt-1 shadow-[4px_4px_0px_0px_rgba(255,255,255,0.5)]">
+                    <Users size={28} className="text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-2xl font-black mb-2 text-black uppercase">{t.aiTutor}</h3>
+                    <p className="text-black leading-relaxed font-bold">
+                      {t.aiTutorDesc}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -251,38 +262,38 @@ const Index = () => {
               skewAmount={3}
               easing="elastic"
             >
-              <SwapCard className="cursor-target p-10 bg-gradient-to-br from-black/95 via-gray-900/98 to-black/95 border-2 border-blue-500/40 backdrop-blur-sm hover:border-blue-400/60 transition-all duration-300 shadow-xl shadow-blue-500/20 hover:shadow-2xl hover:shadow-blue-500/30">
+              <SwapCard className="cursor-target p-10 bg-black border-4 border-yellow-400 shadow-[10px_10px_0px_0px_rgba(250,204,21,1)] hover:shadow-[15px_15px_0px_0px_rgba(250,204,21,1)] hover:translate-y-[-4px] transition-all duration-300 transform rotate-2">
                 <div className="flex items-center space-x-4 mb-6">
-                  <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-blue-500/40 to-blue-600/30 flex items-center justify-center shadow-lg shadow-blue-500/30">
-                    <span className="text-2xl font-bold text-blue-300">d/dx</span>
+                  <div className="w-16 h-16 bg-yellow-400 border-4 border-white flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(255,255,255,0.5)]">
+                    <span className="text-2xl font-black text-black">d/dx</span>
                   </div>
-                  <h4 className="font-bold text-white text-lg">Differentiation</h4>
+                  <h4 className="font-black text-yellow-400 text-xl uppercase">Differentiation</h4>
                 </div>
-                <p className="text-base text-gray-300 leading-relaxed">
+                <p className="text-base text-white leading-relaxed font-bold">
                   Master the art of finding rates of change and slopes of curves with advanced calculus techniques
                 </p>
               </SwapCard>
               
-              <SwapCard className="cursor-target p-10 bg-gradient-to-br from-black/95 via-gray-900/98 to-black/95 border-2 border-green-500/40 backdrop-blur-sm hover:border-green-400/60 transition-all duration-300 shadow-xl shadow-green-500/20 hover:shadow-2xl hover:shadow-green-500/30">
+              <SwapCard className="cursor-target p-10 bg-black border-4 border-orange-400 shadow-[10px_10px_0px_0px_rgba(251,146,60,1)] hover:shadow-[15px_15px_0px_0px_rgba(251,146,60,1)] hover:translate-y-[-4px] transition-all duration-300 transform -rotate-2">
                 <div className="flex items-center space-x-4 mb-6">
-                  <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-green-500/40 to-green-600/30 flex items-center justify-center shadow-lg shadow-green-500/30">
-                    <span className="text-2xl font-bold text-green-300">∫</span>
+                  <div className="w-16 h-16 bg-orange-400 border-4 border-white flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(255,255,255,0.5)]">
+                    <span className="text-2xl font-black text-black">∫</span>
                   </div>
-                  <h4 className="font-bold text-white text-lg">Integration</h4>
+                  <h4 className="font-black text-orange-400 text-xl uppercase">Integration</h4>
                 </div>
-                <p className="text-base text-gray-300 leading-relaxed">
+                <p className="text-base text-white leading-relaxed font-bold">
                   Explore the power of finding areas under curves and solving complex integral equations
                 </p>
               </SwapCard>
               
-              <SwapCard className="cursor-target p-10 bg-gradient-to-br from-black/95 via-gray-900/98 to-black/95 border-2 border-purple-500/40 backdrop-blur-sm hover:border-purple-400/60 transition-all duration-300 shadow-xl shadow-purple-500/20 hover:shadow-2xl hover:shadow-purple-500/30">
+              <SwapCard className="cursor-target p-10 bg-black border-4 border-cyan-400 shadow-[10px_10px_0px_0px_rgba(34,211,238,1)] hover:shadow-[15px_15px_0px_0px_rgba(34,211,238,1)] hover:translate-y-[-4px] transition-all duration-300 transform rotate-2">
                 <div className="flex items-center space-x-4 mb-6">
-                  <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-purple-500/40 to-purple-600/30 flex items-center justify-center shadow-lg shadow-purple-500/30">
-                    <span className="text-2xl font-bold text-purple-300">C(n,r)</span>
+                  <div className="w-16 h-16 bg-cyan-400 border-4 border-white flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(255,255,255,0.5)]">
+                    <span className="text-2xl font-black text-black">C(n,r)</span>
                   </div>
-                  <h4 className="font-bold text-white text-lg">Combination</h4>
+                  <h4 className="font-black text-cyan-400 text-xl uppercase">Combination</h4>
                 </div>
-                <p className="text-base text-gray-300 leading-relaxed">
+                <p className="text-base text-white leading-relaxed font-bold">
                   Learn combinatorial mathematics and probability theory for advanced problem solving
                 </p>
               </SwapCard>
@@ -293,23 +304,23 @@ const Index = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="relative bg-gradient-to-br from-black/30 via-gray-900/30 to-black/30 py-20 z-10">
+      <section className="relative bg-black py-20 z-10">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.1),transparent_70%)] pointer-events-none" />
         <div className="container mx-auto px-4 relative z-10">
-          <SpotlightCard className="bg-gradient-to-br from-gray-900/90 to-black/90 backdrop-blur-sm text-white text-center shadow-2xl shadow-blue-500/10" spotlightColor="rgba(59, 130, 246, 0.2)">
-            <h2 className="text-3xl font-bold mb-4 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">{t.readyToExcel}</h2>
-            <p className="text-lg text-gray-300 mb-8 max-w-2xl mx-auto">
+          <div className="bg-gradient-to-br from-pink-400 to-orange-400 border-8 border-black p-12 text-center shadow-[16px_16px_0px_0px_rgba(0,0,0,1)] transform rotate-1 hover:rotate-0 transition-all duration-300">
+            <h2 className="text-4xl md:text-5xl font-black mb-4 text-black uppercase drop-shadow-[4px_4px_0px_rgba(255,255,255,0.5)]">{t.readyToExcel}</h2>
+            <p className="text-xl text-black font-bold mb-8 max-w-2xl mx-auto">
               {t.joinStudents}
             </p>
             <Button
               size="lg"
               onClick={handleGetStarted}
-              className="cursor-target bg-gradient-to-r from-gray-700/90 to-gray-800/90 hover:from-gray-600/90 hover:to-gray-700/90 text-white border border-gray-600/50 hover:border-gray-500/60 shadow-lg shadow-gray-900/50 px-8 py-3 transition-all duration-300"
+              className="cursor-target bg-white hover:bg-yellow-300 text-black font-black uppercase text-xl px-12 py-7 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
             >
               {t.startLearning}
-              <ArrowRight size={18} />
+              <ArrowRight size={20} className="font-bold" />
             </Button>
-          </SpotlightCard>
+          </div>
         </div>
       </section>
     </div>
