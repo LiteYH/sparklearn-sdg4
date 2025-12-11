@@ -42,18 +42,18 @@ class DailyQuestionOutput(BaseModel):
     common_mistakes: List[str] = Field(default_factory=list, description="Common student errors")
 
 
-# Malaysian Secondary School Math Integration Topics
+# Malaysian Secondary School Math Integration Topics (Form 5 SPM Level)
 MATH_INTEGRATION_TOPICS = [
     "Basic Integration (Power Rule)",
-    "Integration by Substitution",
-    "Integration by Parts",
-    "Trigonometric Integration",
-    "Definite Integrals",
-    "Area Under Curves",
-    "Volume of Revolution",
-    "Integration of Rational Functions",
-    "Partial Fractions",
-    "Numerical Integration Methods",
+    "Integration of Polynomials",
+    "Integration of Exponential Functions (e^x)",
+    "Integration of Trigonometric Functions (sin, cos, tan)",
+    "Integration by Substitution (Simple)",
+    "Definite Integrals - Basic",
+    "Definite Integrals - Area Under Curves",
+    "Definite Integrals - Area Between Curves",
+    "Integration Applications - Kinematics (velocity to displacement)",
+    "Integration - Finding Constant of Integration",
 ]
 
 
@@ -269,10 +269,19 @@ class DailyQuestionService:
             raise Exception(f"Failed to parse user context: {str(e)}")
         
         # Create prompt with context
-        user_prompt = f"""Generate a personalized daily math integration question for a Malaysian secondary school student (Form 4-5, SPM level).
+        user_prompt = f"""Generate a personalized daily INTEGRATION question for a Malaysian secondary school student (Form 5, SPM level).
 
 IMPORTANT: The user_id for this session is: {user_id}
 DO NOT generate or use any other user_id. If you need to call any tools that require user_id, you MUST use exactly: {user_id}
+
+TOPIC RESTRICTION: The question MUST be about INTEGRATION ONLY (Calculus - Form 5).
+Valid integration topics only:
+- Basic integration (power rule, polynomials)
+- Trigonometric integration (sin, cos, tan)
+- Exponential integration (e^x)
+- Definite integration (area under curves)
+- Integration applications (motion, kinematics)
+- Integration by substitution (simple cases)
 
 User Context (already fetched for you):
 - Weak areas: {', '.join(personalization.get('weak_areas', [])) or 'None identified yet'}
@@ -282,16 +291,16 @@ User Context (already fetched for you):
 - Recent performance: {performance.get('average_accuracy', 0):.1f}% average accuracy
 
 Guidelines:
-1. Focus on weak areas if identified, otherwise choose from: {', '.join(MATH_INTEGRATION_TOPICS[:5])}
+1. Focus on INTEGRATION weak areas if identified, otherwise choose from: {', '.join(MATH_INTEGRATION_TOPICS[:5])}
 2. Match the recommended difficulty level
 3. Use proper LaTeX notation (e.g., \\int, \\frac, etc.)
 4. Provide clear step-by-step solutions
 5. Include common mistakes students make
-6. Question should be appropriate for Malaysian SPM curriculum
+6. Question MUST be Integration-related (Form 5 SPM curriculum)
 7. Use the evaluate_math_expression tool to verify your answer is correct
 8. DO NOT call get_user_personalization, get_user_preferences, or get_recent_quiz_performance - the data is already provided above
 
-Generate ONE comprehensive integration question with accurate answer."""
+Generate ONE comprehensive INTEGRATION question with accurate answer."""
         
         try:
             # Create agent with structured output using response_format
@@ -303,17 +312,19 @@ Generate ONE comprehensive integration question with accurate answer."""
                     # self.get_recent_quiz_performance,
                     self.evaluate_math_expression
                 ],
-                system_prompt="""You are an expert math educator specializing in integration for Malaysian secondary school students (Form 4-5, ages 16-17).
+                system_prompt="""You are an expert INTEGRATION educator specializing in Calculus for Malaysian secondary school students (Form 5, SPM level).
 
-Your task is to generate a personalized daily math integration question that:
+Your task is to generate a personalized daily INTEGRATION question that:
 1. Matches the user's current skill level and personalization data
-2. Focuses on their weak areas to help them improve
-3. Is appropriate for Malaysian secondary school curriculum (KSSM/SPM)
+2. Focuses on their weak areas in INTEGRATION to help them improve
+3. Is appropriate for Malaysian Form 5 curriculum (KSSM/SPM Integration topics)
 4. Uses clear mathematical notation and proper formatting
 5. Includes step-by-step solution guidance
 
 IMPORTANT GUIDELINES:
-- Topics should ONLY be from the Malaysian secondary school integration syllabus
+- Topics should ONLY be INTEGRATION from the Malaysian Form 5 syllabus
+- Valid topics: Basic integration, definite integrals, trigonometric integration, exponential integration, integration by substitution, area under curves, integration applications
+- DO NOT include: Differentiation, Algebra, Geometry, Statistics, or any non-Integration topics
 - Questions should be at the appropriate difficulty level (easy, medium, or hard)
 - Use LaTeX notation for mathematical expressions (e.g., \\int, \\frac, etc.)
 - Provide comprehensive solution steps with explanations

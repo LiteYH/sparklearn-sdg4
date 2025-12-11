@@ -45,29 +45,25 @@ except ImportError:
     print("Warning: sympy not installed. Math evaluation tool will not work.")
 
 
-# Malaysian Secondary School Math Topics
+# Malaysian Secondary School Math Topics - Integration Focus
+# Based on Form 4-5 KSSM/SPM Syllabus
 MALAYSIAN_MATH_TOPICS = [
-    # Form 4 Topics
-    "Functions and Graphs",
-    "Quadratic Functions and Equations",
-    "Simultaneous Equations",
-    "Indices and Logarithms",
-    "Coordinate Geometry",
-    "Statistics I (Measures of Central Tendency)",
-    "Circular Measure",
-    "Differentiation (Basic)",
-    
-    # Form 5 Topics
-    "Progressions (Arithmetic and Geometric)",
-    "Linear Law",
-    "Integration (Basic and Definite)",
-    "Vectors",
-    "Trigonometric Functions",
-    "Permutations and Combinations",
-    "Probability Distributions",
-    "Statistics II (Measures of Dispersion)",
-    "Motion along a Straight Line",
-    "Linear Programming"
+    # Integration Topics (Form 5 - SPM Level)
+    "Integration - Basic Power Rule",
+    "Integration - Linear Functions",
+    "Integration - Polynomial Functions",
+    "Integration - Exponential Functions (e^x)",
+    "Integration - Trigonometric Functions (sin, cos, tan)",
+    "Integration - Constant Multiple Rule",
+    "Integration - Sum and Difference Rules",
+    "Definite Integration - Area Under Curves",
+    "Definite Integration - Area Between Curves",
+    "Definite Integration - Limits of Integration",
+    "Integration Applications - Kinematics (velocity to displacement)",
+    "Integration Applications - Motion Problems",
+    "Integration by Substitution (Simple)",
+    "Integration - Finding Constant of Integration",
+    "Integration - Reverse Chain Rule"
 ]
 
 
@@ -326,10 +322,19 @@ class QuizGenerationService:
         question_types_list = [qt.value for qt in request.question_types] if request.question_types else ['multiple_choice', 'open_ended']
         
         # Create prompt with context
-        user_prompt = f"""Generate a personalized math quiz with {request.num_questions} questions for a Malaysian secondary school student (Form 4-5, SPM level).
+        user_prompt = f"""Generate a personalized INTEGRATION quiz with {request.num_questions} questions for a Malaysian secondary school student (Form 5, SPM level).
 
 IMPORTANT: The user_id for this session is: {user_id}
 DO NOT generate or use any other user_id.
+
+TOPIC RESTRICTION: ALL questions MUST be about INTEGRATION ONLY (Calculus - Form 5).
+Coverage should include:
+- Basic integration (power rule, polynomials)
+- Trigonometric integration (sin, cos, tan)
+- Exponential integration (e^x)
+- Definite integration (area under curves)
+- Integration applications (motion, kinematics)
+- Integration by substitution (simple cases)
 
 User Context (already fetched for you):
 - Weak areas: {', '.join(personalization.get('weak_areas', [])) or 'None identified yet'}
@@ -342,6 +347,7 @@ Quiz Requirements:
 - Number of questions: {request.num_questions}
 - Target difficulty: {target_difficulty}
 - Question types to include: {', '.join(question_types_list)}
+- ALL questions MUST be Integration-related
 
 CRITICAL Guidelines:
 1. MUST ONLY generate question types specified: {', '.join(question_types_list)}
@@ -349,7 +355,7 @@ CRITICAL Guidelines:
    - If only 'open_ended' is specified, generate ONLY open-ended questions
    - If both are specified, distribute questions between them
    - DO NOT generate question types not in the list
-2. Select questions from diverse topics in the Malaysian secondary school curriculum
+2. Select questions from diverse INTEGRATION topics only (basic integration, definite integrals, trigonometric integration, applications)
 3. Use proper LaTeX notation with $ delimiters (e.g., $x^2 + 5x + 6 = 0$)
 4. Ensure all text is readable - no raw escape sequences or malformed LaTeX
 5. Provide clear step-by-step solutions for each question
@@ -389,16 +395,18 @@ Generate a comprehensive, engaging quiz with diverse topics and question types t
                 tools=[
                     self.evaluate_math_expression
                 ],
-                system_prompt="""You are an expert math educator specializing in Malaysian secondary school mathematics (Form 4-5, SPM level).
+                system_prompt="""You are an expert INTEGRATION educator specializing in Malaysian secondary school Calculus (Form 5, SPM level).
 
-Your task is to generate a personalized multi-question quiz that:
+Your task is to generate a personalized INTEGRATION quiz that:
 1. Matches the user's current skill level and personalization data
-2. Focuses on their weak areas to help them improve
-3. Is appropriate for Malaysian secondary school curriculum (KSSM/SPM)
+2. Focuses on their weak areas in INTEGRATION to help them improve
+3. Is appropriate for Malaysian Form 5 curriculum (KSSM/SPM Integration topics)
 4. Uses clear mathematical notation and proper formatting
 
 IMPORTANT GUIDELINES:
-- Topics should ONLY be from the Malaysian secondary school mathematics syllabus
+- Topics should ONLY be INTEGRATION from the Malaysian Form 5 mathematics syllabus
+- Valid topics: Basic integration, definite integrals, trigonometric integration, exponential integration, integration by substitution, area under curves, integration applications (motion/kinematics)
+- DO NOT include: Differentiation, Algebra, Geometry, Statistics, Probability, or any non-Integration topics
 - Questions should have appropriate difficulty levels (easy, medium, hard)
 - Use LaTeX notation for mathematical expressions (e.g., $\\int$, $\\frac{a}{b}$, $\\sqrt{x}$)
 - ALWAYS use the evaluate_math_expression tool to verify numerical answers
