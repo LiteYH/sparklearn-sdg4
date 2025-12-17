@@ -1,5 +1,11 @@
 """
-Application configuration settings
+Application configuration settings.
+
+This module contains all configuration settings for the Learn4All API,
+including Supabase database credentials, Clerk authentication settings,
+and application-level configurations.
+
+Environment variables are loaded from .env file in production.
 """
 
 from typing import List
@@ -7,10 +13,23 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Application settings"""
+    """
+    Application settings loaded from environment variables.
+    
+    Attributes:
+        PROJECT_NAME: Name of the application
+        VERSION: Current API version
+        API_V1_STR: API version prefix for routes
+        ALLOWED_ORIGINS: List of allowed CORS origins
+        SUPABASE_URL: Supabase project URL
+        SUPABASE_KEY: Supabase service role key for backend operations
+        CLERK_PUBLISHABLE_KEY: Clerk publishable key for JWT verification
+        CLERK_SECRET_KEY: Clerk secret key for backend operations
+        DEBUG: Enable debug mode for development
+    """
     
     # Project information
-    PROJECT_NAME: str = "SparkLearn SDG4 API"
+    PROJECT_NAME: str = "Learn4All SDG4 API"
     VERSION: str = "0.1.0"
     API_V1_STR: str = "/api/v1"
     
@@ -21,13 +40,17 @@ class Settings(BaseSettings):
         "http://localhost:8080",
     ]
     
-    # Database settings (placeholder for future implementation)
-    DATABASE_URL: str = "sqlite:///./sparklearn.db"
+    # Supabase settings
+    SUPABASE_URL: str = ""
+    SUPABASE_KEY: str = ""
     
-    # Security settings
-    SECRET_KEY: str = "your-secret-key-here-change-in-production"
-    ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    # Clerk authentication settings
+    CLERK_PUBLISHABLE_KEY: str = ""
+    CLERK_SECRET_KEY: str = ""
+    
+    # Google Gemini AI settings
+    GOOGLE_API_KEY: str = ""
+    GEMINI_MODEL_NAME: str = "gemini-2.5-flash-lite"
     
     # Application settings
     DEBUG: bool = True

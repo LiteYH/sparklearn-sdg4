@@ -225,10 +225,13 @@ export default function BubbleMenu({
                   style={
                     {
                       '--item-rot': `${Math.min(Math.abs(item.rotation ?? 0), 3) * (item.rotation && item.rotation < 0 ? -1 : 1)}deg`,
-                      '--pill-bg': menuBg,
-                      '--pill-color': menuContentColor,
-                      '--hover-bg': item.hoverStyles?.bgColor || '#374151',
-                      '--hover-color': item.hoverStyles?.textColor || menuContentColor
+                      '--pill-bg': '#67e8f9',
+                      '--pill-color': '#000000',
+                      '--hover-bg': '#22d3ee',
+                      '--hover-color': '#000000',
+                      border: '4px solid #000000',
+                      boxShadow: '6px 6px 0px 0px rgba(0,0,0,1)',
+                      fontWeight: '900'
                     } as CSSProperties
                   }
                   ref={el => {

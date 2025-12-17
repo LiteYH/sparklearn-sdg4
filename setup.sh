@@ -2,7 +2,7 @@
 # Development Setup Script for Linux/Mac
 # Run this script to set up both backend and frontend
 
-echo "=== SparkLearn SDG4 - Development Setup ==="
+echo "=== Learn4All SDG4 - Development Setup ==="
 echo ""
 
 # Backend Setup

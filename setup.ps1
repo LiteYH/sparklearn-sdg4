@@ -1,7 +1,7 @@
 # Development Setup Script for Windows
 # Run this script to set up both backend and frontend
 
-Write-Host "=== SparkLearn SDG4 - Development Setup ===" -ForegroundColor Green
+Write-Host "=== Learn4All SDG4 - Development Setup ===" -ForegroundColor Green
 Write-Host ""
 
 # Backend Setup

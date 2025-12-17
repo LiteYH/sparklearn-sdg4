@@ -8,13 +8,56 @@ interface BadgeProps {
   className?: string;
 }
 
+// Neo-brutalism style badge configuration with bold colors
 const badgeConfig = {
-  star: { icon: Star, color: "text-accent" },
-  trophy: { icon: Trophy, color: "text-warning" },
-  streak: { icon: Flame, color: "text-destructive" },
-  book: { icon: Book, color: "text-primary" },
-  lightbulb: { icon: Lightbulb, color: "text-accent" },
-  crown: { icon: Crown, color: "text-warning" },
+  star: { 
+    icon: Star, 
+    earnedBg: "bg-yellow-400",
+    unearnedBg: "bg-gray-200",
+    iconColor: "text-black",
+    shadow: "shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]",
+    hoverShadow: "hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]"
+  },
+  trophy: { 
+    icon: Trophy, 
+    earnedBg: "bg-orange-400",
+    unearnedBg: "bg-gray-200",
+    iconColor: "text-black",
+    shadow: "shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]",
+    hoverShadow: "hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]"
+  },
+  streak: { 
+    icon: Flame, 
+    earnedBg: "bg-red-400",
+    unearnedBg: "bg-gray-200",
+    iconColor: "text-black",
+    shadow: "shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]",
+    hoverShadow: "hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]"
+  },
+  book: { 
+    icon: Book, 
+    earnedBg: "bg-purple-400",
+    unearnedBg: "bg-gray-200",
+    iconColor: "text-black",
+    shadow: "shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]",
+    hoverShadow: "hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]"
+  },
+  lightbulb: { 
+    icon: Lightbulb, 
+    earnedBg: "bg-cyan-400",
+    unearnedBg: "bg-gray-200",
+    iconColor: "text-black",
+    shadow: "shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]",
+    hoverShadow: "hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]"
+  },
+  crown: { 
+    icon: Crown, 
+    earnedBg: "bg-pink-400",
+    unearnedBg: "bg-gray-200",
+    iconColor: "text-black",
+    shadow: "shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]",
+    hoverShadow: "hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]"
+  },
 };
 
 const sizeClasses = {
@@ -24,9 +67,15 @@ const sizeClasses = {
 };
 
 const iconSizes = {
-  sm: 24,
-  md: 32,
-  lg: 40,
+  sm: 20,
+  md: 28,
+  lg: 36,
+};
+
+const checkmarkSizes = {
+  sm: "w-5 h-5 -top-1 -right-1",
+  md: "w-6 h-6 -top-1 -right-1",
+  lg: "w-8 h-8 -top-2 -right-2",
 };
 
 export const BadgeComponent = ({ 
@@ -41,30 +90,42 @@ export const BadgeComponent = ({
   return (
     <div
       className={cn(
-        "relative flex items-center justify-center rounded-full transition-all duration-300",
+        "relative flex items-center justify-center rounded-full transition-all duration-300 border-4 border-black transform",
         sizeClasses[size],
         earned
-          ? "bg-gradient-to-br from-orange-500 via-pink-500 to-purple-500 border-4 border-orange-400/50 shadow-lg shadow-orange-500/40 animate-pulse-glow"
-          : "bg-white border-4 border-gray-300 shadow-md",
+          ? cn(
+              config.earnedBg,
+              config.shadow,
+              config.hoverShadow,
+              "hover:translate-y-[-2px] hover:rotate-3 cursor-pointer"
+            )
+          : cn(
+              config.unearnedBg,
+              "shadow-[3px_3px_0px_0px_rgba(0,0,0,0.3)] opacity-60"
+            ),
+        earned ? "-rotate-2" : "rotate-0",
         className
       )}
     >
-      {earned && (
-        <div className="absolute inset-0 rounded-full bg-gradient-to-br from-orange-400/20 to-pink-400/20 animate-pulse" />
-      )}
       <Icon 
         size={iconSizes[size]} 
         className={cn(
           "transition-all relative z-10",
           earned 
-            ? "text-white drop-shadow-lg" 
+            ? "text-black font-bold" 
             : "text-gray-400"
         )}
-        strokeWidth={earned ? 2.5 : 2}
+        strokeWidth={earned ? 3 : 2}
+        fill={earned ? "currentColor" : "none"}
       />
       {earned && (
-        <div className="absolute -top-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
-          <span className="text-white text-xs font-bold">✓</span>
+        <div 
+          className={cn(
+            "absolute bg-green-400 rounded-full border-4 border-black flex items-center justify-center shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transform rotate-12",
+            checkmarkSizes[size]
+          )}
+        >
+          <span className="text-black text-xs font-black">✓</span>
         </div>
       )}
     </div>

@@ -1,6 +1,6 @@
-# SparkLearn SDG4 - Backend API
+# Learn4All SDG4 - Backend API
 
-FastAPI backend for the SparkLearn SDG4 quality education platform.
+FastAPI backend for the Learn4All SDG4 quality education platform.
 
 ## Project Structure
 

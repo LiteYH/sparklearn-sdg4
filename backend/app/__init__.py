@@ -1,5 +1,5 @@
 """
-SparkLearn SDG4 - FastAPI Backend Application
+Learn4All SDG4 - FastAPI Backend Application
 """
 
 __version__ = "0.1.0"

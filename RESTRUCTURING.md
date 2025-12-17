@@ -1,13 +1,13 @@
 # Project Restructuring Summary
 
 ## Overview
-This document summarizes the restructuring of the SparkLearn SDG4 project into a clean, modular full-stack application.
+This document summarizes the restructuring of the Learn4All SDG4 project into a clean, modular full-stack application.
 
 ## Structure Changes
 
 ### Before
 ```
-sparklearn-sdg4/
+Learn4All-sdg4/
 ├── src/           # Frontend code
 ├── public/        # Frontend assets
 ├── components/    # Mixed with src
@@ -16,7 +16,7 @@ sparklearn-sdg4/
 
 ### After
 ```
-sparklearn-sdg4/
+Learn4All-sdg4/
 ├── backend/       # Complete FastAPI backend
 │   ├── app/
 │   │   ├── api/
