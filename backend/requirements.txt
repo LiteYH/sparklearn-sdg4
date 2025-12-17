@@ -116,3 +116,4 @@ yarl==1.22.0
     #   storage3
     #   supabase-functions
 uvicorn>=0.34.0
+email-validator>=2.0.0
