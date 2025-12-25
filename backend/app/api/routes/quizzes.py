@@ -123,9 +123,11 @@ async def submit_quiz_result(
     # Update user points
     await user_service.update_user_points(user_id, quiz_data.score)
     
-    # Update streak if daily quiz
+    # Update streak if daily quiz (only if they got at least some questions correct)
     if quiz_data.quiz_type == "daily":
-        await user_service.update_streak(user_id, date.today())
+        # For daily quizzes, maintain streak only if user got at least one question correct
+        is_correct = quiz_data.correct_answers > 0
+        await user_service.update_streak(user_id, date.today(), is_correct)
     
     # Check and award new badges
     newly_awarded = await badge_service.check_and_award_badges(user_id)
