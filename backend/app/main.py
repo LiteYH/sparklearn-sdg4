@@ -24,7 +24,7 @@ app = FastAPI(
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://sparklearn-sdg4.vercel.app","https://sparklearn-sdg4-fawn.vercel.app","localhost:3000",'https://sparklearn-sdg4-fawn.vercel.com'],
+    allow_origins=["https://sparklearn-sdg4.vercel.app","https://sparklearn-sdg4-fawn.vercel.app","http://localhost:3000",'https://sparklearn-sdg4-fawn.vercel.com'],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
