@@ -26,7 +26,7 @@ interface LeaderboardData {
   last_updated: string;
 }
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1";
 
 export const useLeaderboardData = (limit: number = 50, timeframe: string = "all_time") => {
   const { getToken } = useAuth();
@@ -44,7 +44,7 @@ export const useLeaderboardData = (limit: number = 50, timeframe: string = "all_
       }
 
       const response = await fetch(
-        `${API_URL}/api/v1/leaderboard?limit=${limit}&timeframe=${timeframe}`,
+        `${API_URL}/leaderboard?limit=${limit}&timeframe=${timeframe}`,
         { headers }
       );
 
