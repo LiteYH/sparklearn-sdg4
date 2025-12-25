@@ -38,6 +38,7 @@ class Settings(BaseSettings):
         "http://localhost:3000",
         "http://localhost:5173",
         "http://localhost:8080",
+        "https://sparklearn-sdg4.vercel.app",
     ]
     
     # Supabase settings
