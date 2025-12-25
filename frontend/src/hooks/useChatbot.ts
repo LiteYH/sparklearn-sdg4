@@ -13,7 +13,7 @@ interface UseChatbotReturn {
   clearMessages: () => void;
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
 
 export function useChatbot(): UseChatbotReturn {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -45,7 +45,7 @@ export function useChatbot(): UseChatbotReturn {
         content: msg.content,
       }));
 
-      const response = await fetch(`${API_BASE_URL}/api/v1/chatbot/chat/stream`, {
+      const response = await fetch(`${API_BASE_URL}/chatbot/chat/stream`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -46,7 +46,7 @@ export default function DailyQuestion() {
     try {
       const token = await getToken();
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/v1/daily-questions/today`,
+        `${import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1"}/daily-questions/today`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -82,7 +82,7 @@ export default function DailyQuestion() {
     try {
       const token = await getToken();
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/api/v1/daily-questions/submit`,
+        `${import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1"}/daily-questions/submit`,
         {
           method: "POST",
           headers: {
