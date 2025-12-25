@@ -4,8 +4,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Github, Mail } from "lucide-react";
-import AuthLayout from "@/components/AuthLayout";
+import { Loader2, Github, Mail, Sparkles, BookOpen, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
@@ -85,137 +84,259 @@ export default function SignUpPage() {
 
   if (pendingVerification) {
     return (
-      <AuthLayout
-        title="Verify Email"
-        subtitle={`We sent a code to ${email}`}
-      >
-        <form onSubmit={handleVerification} className="space-y-6">
-          <div className="flex justify-center">
-            <InputOTP
-              maxLength={6}
-              value={code}
-              onChange={(value) => setCode(value)}
-            >
-              <InputOTPGroup>
-                <InputOTPSlot index={0} />
-                <InputOTPSlot index={1} />
-                <InputOTPSlot index={2} />
-                <InputOTPSlot index={3} />
-                <InputOTPSlot index={4} />
-                <InputOTPSlot index={5} />
-              </InputOTPGroup>
-            </InputOTP>
-          </div>
+      <div className="min-h-screen w-full bg-[#FFE951] flex items-center justify-center p-4">
+        {/* Background Pattern */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `repeating-linear-gradient(0deg, #000 0px, #000 2px, transparent 2px, transparent 20px),
+                             repeating-linear-gradient(90deg, #000 0px, #000 2px, transparent 2px, transparent 20px)`
+          }} />
+        </div>
 
-          <Button
-            type="submit"
-            className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 transition-all duration-300"
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              "Verify Account"
-            )}
-          </Button>
+        <div className="relative w-full max-w-md">
+          {/* Main Card */}
+          <div className="bg-white border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-8">
+            {/* Header */}
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-[#FF6B6B] border-4 border-black mb-4">
+                <Mail className="w-8 h-8 text-white" />
+              </div>
+              <h1 className="text-3xl font-black uppercase mb-2">Verify Email</h1>
+              <p className="text-lg font-bold">Code sent to: {email}</p>
+            </div>
 
-          <div className="text-center">
-            <Button
-              variant="link"
-              type="button"
-              onClick={() => setPendingVerification(false)}
-              className="text-sm text-muted-foreground"
-            >
-              Back to sign up
-            </Button>
+            <form onSubmit={handleVerification} className="space-y-6">
+              {/* OTP Input */}
+              <div className="flex justify-center">
+                <InputOTP
+                  maxLength={6}
+                  value={code}
+                  onChange={(value) => setCode(value)}
+                >
+                  <InputOTPGroup className="gap-2">
+                    {[0, 1, 2, 3, 4, 5].map((index) => (
+                      <InputOTPSlot 
+                        key={index}
+                        index={index}
+                        className="border-4 border-black w-12 h-14 text-2xl font-bold shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+                      />
+                    ))}
+                  </InputOTPGroup>
+                </InputOTP>
+              </div>
+
+              {/* Verify Button */}
+              <Button
+                type="submit"
+                className="w-full h-14 bg-[#4ECDC4] hover:bg-[#3DBDB4] text-black font-black text-lg uppercase border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                ) : (
+                  "Verify Account"
+                )}
+              </Button>
+
+              {/* Back Button */}
+              <button
+                type="button"
+                onClick={() => setPendingVerification(false)}
+                className="w-full text-center text-black font-bold underline hover:no-underline"
+              >
+                ← Back to sign up
+              </button>
+            </form>
           </div>
-        </form>
-      </AuthLayout>
+        </div>
+      </div>
     );
   }
 
   return (
-    <AuthLayout
-      title="Create Account"
-      subtitle="Join Learn4All to start your journey"
-    >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            type="email"
-            placeholder="name@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="bg-background/50"
-          />
+    <div className="min-h-screen w-full bg-[#FFE951] flex">
+      {/* Left Side - Hero Section */}
+      <div className="hidden lg:flex lg:w-1/2 relative items-center justify-center p-12">
+        {/* Background Pattern */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `repeating-linear-gradient(45deg, #000 0px, #000 2px, transparent 2px, transparent 20px),
+                             repeating-linear-gradient(-45deg, #000 0px, #000 2px, transparent 2px, transparent 20px)`
+          }} />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="password">Password</Label>
-          <Input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            className="bg-background/50"
-          />
-        </div>
-
-        <Button
-          type="submit"
-          className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 transition-all duration-300"
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            "Sign Up"
-          )}
-        </Button>
-
-        <div className="relative my-6">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-border" />
+        <div className="relative z-10 max-w-xl">
+          {/* Logo/Title Card */}
+          <div className="bg-white border-4 border-black shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] p-8 mb-8 transform -rotate-2">
+            <h1 className="text-6xl font-black uppercase mb-4">
+              Spark<span className="text-[#FF6B6B]">Learn</span>
+            </h1>
+            <div className="flex items-center gap-2 mb-2">
+              <div className="w-3 h-3 bg-[#4ECDC4] border-2 border-black"></div>
+              <div className="w-3 h-3 bg-[#FF6B6B] border-2 border-black"></div>
+              <div className="w-3 h-3 bg-[#95E1D3] border-2 border-black"></div>
+            </div>
           </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background px-2 text-muted-foreground">
-              Or continue with
-            </span>
+
+          {/* Features Cards */}
+          <div className="space-y-4">
+            <div className="bg-[#4ECDC4] border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] p-6 transform rotate-1">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-white border-4 border-black flex items-center justify-center">
+                  <BookOpen className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="font-black text-xl uppercase">Learn Smart</h3>
+                  <p className="font-bold">AI-powered personalized learning</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-[#FF6B6B] border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] p-6 transform -rotate-1">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-white border-4 border-black flex items-center justify-center">
+                  <Trophy className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="font-black text-xl uppercase text-white">Track Progress</h3>
+                  <p className="font-bold text-white">Badges & Leaderboards</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-[#95E1D3] border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] p-6 transform rotate-2">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-white border-4 border-black flex items-center justify-center">
+                  <Sparkles className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="font-black text-xl uppercase">Get Smarter</h3>
+                  <p className="font-bold">Interactive quizzes daily</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
+      </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <Button
-            variant="outline"
-            type="button"
-            onClick={() => handleSocialSignUp("oauth_google")}
-            className="bg-background/50"
-          >
-            <Mail className="mr-2 h-4 w-4" />
-            Google
-          </Button>
-          <Button
-            variant="outline"
-            type="button"
-            onClick={() => handleSocialSignUp("oauth_github")}
-            className="bg-background/50"
-          >
-            <Github className="mr-2 h-4 w-4" />
-            GitHub
-          </Button>
+      {/* Right Side - Sign Up Form */}
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-8">
+        {/* Mobile Logo */}
+        <div className="absolute top-8 left-8 lg:hidden">
+          <h1 className="text-3xl font-black uppercase">
+            Spark<span className="text-[#FF6B6B]">Learn</span>
+          </h1>
         </div>
 
-        <div className="mt-6 text-center text-sm text-muted-foreground">
-          Already have an account?{" "}
-          <Link to="/sign-in" className="text-blue-500 hover:underline font-medium">
-            Sign in
-          </Link>
+        <div className="w-full max-w-md relative">
+          {/* Main Sign Up Card */}
+          <div className="bg-white border-4 border-black shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] p-8">
+            {/* Header */}
+            <div className="mb-6">
+              <h2 className="text-4xl font-black uppercase mb-2">Sign Up</h2>
+              <p className="text-lg font-bold">Start your learning journey!</p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Email Input */}
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-sm font-black uppercase">
+                  Email
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="your@email.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="h-12 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] focus:translate-x-[2px] focus:translate-y-[2px] transition-all font-bold text-base"
+                />
+              </div>
+
+              {/* Password Input */}
+              <div className="space-y-2">
+                <Label htmlFor="password" className="text-sm font-black uppercase">
+                  Password
+                </Label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="h-12 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] focus:translate-x-[2px] focus:translate-y-[2px] transition-all font-bold text-base"
+                />
+              </div>
+
+              {/* Submit Button */}
+              <Button
+                type="submit"
+                className="w-full h-14 bg-[#FF6B6B] hover:bg-[#FF5252] text-white font-black text-lg uppercase border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                ) : (
+                  "Create Account"
+                )}
+              </Button>
+
+              {/* Divider */}
+              <div className="relative my-6">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t-4 border-black border-dashed" />
+                </div>
+                <div className="relative flex justify-center">
+                  <span className="bg-white px-4 text-sm font-black uppercase">
+                    Or Continue With
+                  </span>
+                </div>
+              </div>
+
+              {/* Social Buttons */}
+              <div className="grid grid-cols-2 gap-4">
+                <Button
+                  variant="outline"
+                  type="button"
+                  onClick={() => handleSocialSignUp("oauth_google")}
+                  className="h-12 bg-white hover:bg-[#4ECDC4] border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] transition-all font-black"
+                >
+                  <Mail className="mr-2 h-5 w-5" />
+                  Google
+                </Button>
+                <Button
+                  variant="outline"
+                  type="button"
+                  onClick={() => handleSocialSignUp("oauth_github")}
+                  className="h-12 bg-white hover:bg-[#95E1D3] border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] transition-all font-black"
+                >
+                  <Github className="mr-2 h-5 w-5" />
+                  GitHub
+                </Button>
+              </div>
+            </form>
+
+            {/* Sign In Link */}
+            <div className="mt-6 text-center">
+              <p className="text-base font-bold">
+                Already have an account?{" "}
+                <Link 
+                  to="/sign-in" 
+                  className="text-[#FF6B6B] font-black uppercase underline hover:no-underline"
+                >
+                  Sign In
+                </Link>
+              </p>
+            </div>
+          </div>
+
+          {/* Decorative Elements */}
+          <div className="absolute -top-4 -right-4 w-8 h-8 bg-[#4ECDC4] border-4 border-black transform rotate-45 hidden md:block"></div>
+          <div className="absolute -bottom-4 -left-4 w-8 h-8 bg-[#FF6B6B] border-4 border-black hidden md:block"></div>
         </div>
-      </form>
-    </AuthLayout>
+      </div>
+    </div>
   );
 }

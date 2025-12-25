@@ -187,8 +187,15 @@ class UserService:
         response = self.supabase.table("users").update({"total_points": new_total}).eq("id", user_id).execute()
         return response.data[0]
     
-    async def update_streak(self, user_id: str, quiz_date: date) -> dict:
-        """Update user's streak based on quiz completion date."""
+    async def update_streak(self, user_id: str, quiz_date: date, is_correct: bool = True) -> dict:
+        """
+        Update user's streak based on quiz completion date.
+        
+        Args:
+            user_id: User's internal ID
+            quiz_date: Date of quiz completion
+            is_correct: Whether the answer was correct (only correct answers maintain streak)
+        """
         user = await self.get_user_by_id(user_id)
         if not user:
             raise Exception("User not found")
@@ -197,21 +204,30 @@ class UserService:
         current_streak = user.get("current_streak", 0)
         longest_streak = user.get("longest_streak", 0)
         
-        if last_quiz_date:
-            if isinstance(last_quiz_date, str):
-                last_quiz_date = datetime.fromisoformat(last_quiz_date).date()
-            
-            days_diff = (quiz_date - last_quiz_date).days
-            
-            if days_diff == 1:
-                current_streak += 1
-            elif days_diff > 1:
+        # Only update streak if answer is correct
+        if is_correct:
+            if last_quiz_date:
+                if isinstance(last_quiz_date, str):
+                    last_quiz_date = datetime.fromisoformat(last_quiz_date).date()
+                
+                days_diff = (quiz_date - last_quiz_date).days
+                
+                if days_diff == 1:
+                    # Consecutive day - increment streak
+                    current_streak += 1
+                elif days_diff > 1:
+                    # Missed days - reset streak
+                    current_streak = 1
+                # days_diff == 0 means same day (shouldn't happen but keep current streak)
+            else:
+                # First daily quiz or no previous date
                 current_streak = 1
+            
+            if current_streak > longest_streak:
+                longest_streak = current_streak
         else:
-            current_streak = 1
-        
-        if current_streak > longest_streak:
-            longest_streak = current_streak
+            # Wrong answer - break the streak
+            current_streak = 0
         
         response = self.supabase.table("users").update({
             "current_streak": current_streak,
@@ -221,9 +237,16 @@ class UserService:
         
         return response.data[0]
     
-    async def update_daily_quiz_date(self, user_id: str, quiz_date: date) -> dict:
-        """Update user's last daily quiz date and streak."""
-        return await self.update_streak(user_id, quiz_date)
+    async def update_daily_quiz_date(self, user_id: str, quiz_date: date, is_correct: bool = True) -> dict:
+        """
+        Update user's last daily quiz date and streak.
+        
+        Args:
+            user_id: User's internal ID
+            quiz_date: Date of quiz completion
+            is_correct: Whether the answer was correct
+        """
+        return await self.update_streak(user_id, quiz_date, is_correct)
     
     async def get_user_preferences(self, user_id: str) -> Optional[dict]:
         """Get user's preferences."""

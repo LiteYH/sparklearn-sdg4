@@ -159,9 +159,14 @@ async def submit_daily_question_answer(
             print(f"Warning: Failed to save daily question result: {save_error}")
             # Don't fail the submission if database save fails
         
-        # Update user stats if correct
+        # Update daily quiz date regardless of correctness (one attempt per day)
+        today = date.today()
         points_earned = 0
         streak_updated = False
+        
+        # Always update the last daily quiz date to prevent multiple attempts
+        # Pass is_correct to properly handle streak logic
+        await user_service.update_daily_quiz_date(user_id, today, result["is_correct"])
         
         if result["is_correct"]:
             # Award points (10 points for daily question)
@@ -171,9 +176,7 @@ async def submit_daily_question_answer(
                 points_earned
             )
             
-            # Update last daily quiz date and streak
-            today = date.today()
-            await user_service.update_daily_quiz_date(user_id, today)
+            # Mark that streak was updated (update_daily_quiz_date handles the streak logic)
             streak_updated = True
             
             # Check and award badges after daily question completion
@@ -182,6 +185,9 @@ async def submit_daily_question_answer(
             # Add badge info to result if any were awarded
             if newly_awarded:
                 print(f"Newly awarded badges for user {user_id}: {[b['name'] for b in newly_awarded]}")
+        else:
+            # Even if incorrect, date is updated (prevents retries) but streak is broken
+            print(f"User {user_id} answered incorrectly, date updated, streak broken, no points awarded")
         
         return DailyQuestionResult(
             is_correct=result["is_correct"],
