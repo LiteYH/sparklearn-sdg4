@@ -46,24 +46,38 @@ except ImportError:
 
 
 # Malaysian Secondary School Math Topics - Integration Focus
-# Based on Form 4-5 KSSM/SPM Syllabus
+# Based on Form 5 KSSM Additional Mathematics (Matematik Tambahan) Syllabus
+# Chapter 3: Integration (Kamiran)
+# NOTE: Integration is EXCLUSIVELY taught in Additional Mathematics, NOT in core Mathematics
 MALAYSIAN_MATH_TOPICS = [
-    # Integration Topics (Form 5 - SPM Level)
-    "Integration - Basic Power Rule",
-    "Integration - Linear Functions",
-    "Integration - Polynomial Functions",
-    "Integration - Exponential Functions (e^x)",
-    "Integration - Trigonometric Functions (sin, cos, tan)",
-    "Integration - Constant Multiple Rule",
-    "Integration - Sum and Difference Rules",
-    "Definite Integration - Area Under Curves",
-    "Definite Integration - Area Between Curves",
-    "Definite Integration - Limits of Integration",
-    "Integration Applications - Kinematics (velocity to displacement)",
-    "Integration Applications - Motion Problems",
-    "Integration by Substitution (Simple)",
-    "Integration - Finding Constant of Integration",
-    "Integration - Reverse Chain Rule"
+    # 1. Integration as the Inverse of Differentiation
+    "Integration as Inverse of Differentiation - Understanding reverse process",
+    "Integration - Relating f(x) to its primitive function",
+    
+    # 2. Indefinite Integrals (Kamiran Tak Tentu)
+    "Indefinite Integrals - Integration of a Constant: ∫a dx = ax + c",
+    "Indefinite Integrals - Integration of Algebraic Functions: ∫ax^n dx",
+    "Indefinite Integrals - Integration of Linear Functions to a Power: ∫(ax+b)^n dx",
+    "Indefinite Integrals - Finding Constant of Integration using boundary conditions",
+    "Indefinite Integrals - Finding equation of curve given gradient function",
+    
+    # 3. Definite Integrals (Kamiran Tentu)
+    "Definite Integrals - Evaluating ∫[a to b] f(x)dx = F(b) - F(a)",
+    "Definite Integrals - Property: ∫[a to b] f(x)dx = -∫[b to a] f(x)dx",
+    "Definite Integrals - Property: ∫[a to b] + ∫[b to c] = ∫[a to c]",
+    "Definite Integrals - Property: ∫[a to b] kf(x)dx = k∫[a to b] f(x)dx",
+    
+    # 4. Applications of Integration
+    "Integration Applications - Area under curve with respect to x-axis",
+    "Integration Applications - Area under curve with respect to y-axis",
+    "Integration Applications - Area bounded by curve and straight line",
+    "Integration Applications - Area below x-axis (using modulus)",
+    "Integration Applications - Volume of revolution about x-axis: V = π∫y²dx",
+    "Integration Applications - Volume of revolution about y-axis: V = π∫x²dy",
+    "Integration Applications - Volume of region bounded by curves",
+    
+    # Important Note: NO trigonometric, exponential, or advanced techniques
+    # Simple polynomials only for SPM level
 ]
 
 
@@ -322,19 +336,48 @@ class QuizGenerationService:
         question_types_list = [qt.value for qt in request.question_types] if request.question_types else ['multiple_choice', 'open_ended']
         
         # Create prompt with context
-        user_prompt = f"""Generate a personalized INTEGRATION quiz with {request.num_questions} questions for a Malaysian secondary school student (Form 5, SPM level).
+        user_prompt = f"""Generate a personalized INTEGRATION quiz with {request.num_questions} questions for a Malaysian Form 5 student (Additional Mathematics - Matematik Tambahan).
 
 IMPORTANT: The user_id for this session is: {user_id}
 DO NOT generate or use any other user_id.
 
-TOPIC RESTRICTION: ALL questions MUST be about INTEGRATION ONLY (Calculus - Form 5).
-Coverage should include:
-- Basic integration (power rule, polynomials)
-- Trigonometric integration (sin, cos, tan)
-- Exponential integration (e^x)
-- Definite integration (area under curves)
-- Integration applications (motion, kinematics)
-- Integration by substitution (simple cases)
+CRITICAL - MALAYSIAN SYLLABUS COMPLIANCE:
+Integration is EXCLUSIVELY taught in Additional Mathematics (Matematik Tambahan), NOT in core Mathematics.
+This is Form 5 KSSM syllabus, Chapter 3: Integration (Kamiran).
+
+TOPIC RESTRICTIONS - ALL questions MUST follow this EXACT syllabus:
+
+1. Integration as Inverse of Differentiation:
+   - Understanding if dy/dx = f(x), then y = ∫f(x)dx
+   - Relating f(x) to its primitive function
+
+2. Indefinite Integrals (Kamiran Tak Tentu) - SIMPLE POLYNOMIALS ONLY:
+   - Integration of constants: ∫a dx = ax + c
+   - Integration of algebraic functions: ∫ax^n dx = ax^(n+1)/(n+1) + c (where n ≠ -1)
+   - Integration of linear functions to a power: ∫(ax+b)^n dx = (ax+b)^(n+1)/(a(n+1)) + c (where n ≠ -1)
+   - Finding constant of integration (c) using given boundary conditions
+   - Finding equation of curve given gradient function dy/dx and a point
+
+3. Definite Integrals (Kamiran Tentu):
+   - Evaluating ∫[a to b] f(x)dx = [F(x)]_a^b = F(b) - F(a)
+   - Properties: ∫[a to b] f(x)dx = -∫[b to a] f(x)dx
+   - Properties: ∫[a to b] f(x)dx + ∫[b to c] f(x)dx = ∫[a to c] f(x)dx
+   - Properties: ∫[a to b] kf(x)dx = k∫[a to b] f(x)dx
+
+4. Applications of Integration:
+   - Area under curve with respect to x-axis: Area = ∫[a to b] y dx
+   - Area under curve with respect to y-axis: Area = ∫[a to b] x dy
+   - Area of region bounded by curve and straight line
+   - Handling areas below x-axis (using modulus)
+   - Volume of revolution about x-axis: V = π∫[a to b] y² dx
+   - Volume of revolution about y-axis: V = π∫[a to b] x² dy
+
+NOT ALLOWED (NOT in SPM syllabus):
+- NO trigonometric integration (sin, cos, tan) - NOT taught at SPM level
+- NO exponential functions (e^x, ln x) - NOT in standard KSSM
+- NO integration by parts - Reserved for Pre-University (STPM/A-Levels)
+- NO partial fractions - Reserved for Pre-University
+- ONLY simple polynomial functions
 
 User Context (already fetched for you):
 - Weak areas: {', '.join(personalization.get('weak_areas', [])) or 'None identified yet'}
@@ -347,7 +390,7 @@ Quiz Requirements:
 - Number of questions: {request.num_questions}
 - Target difficulty: {target_difficulty}
 - Question types to include: {', '.join(question_types_list)}
-- ALL questions MUST be Integration-related
+- ALL questions MUST be Integration-related (simple polynomials only)
 
 CRITICAL Guidelines:
 1. MUST ONLY generate question types specified: {', '.join(question_types_list)}
@@ -355,12 +398,12 @@ CRITICAL Guidelines:
    - If only 'open_ended' is specified, generate ONLY open-ended questions
    - If both are specified, distribute questions between them
    - DO NOT generate question types not in the list
-2. Select questions from diverse INTEGRATION topics only (basic integration, definite integrals, trigonometric integration, applications)
-3. Use proper LaTeX notation with $ delimiters (e.g., $x^2 + 5x + 6 = 0$)
+2. Select questions from diverse INTEGRATION topics (following exact syllabus above)
+3. Use proper LaTeX notation with $ delimiters (e.g., $\\int (3x^2 + 2x) dx$)
 4. Ensure all text is readable - no raw escape sequences or malformed LaTeX
 5. Provide clear step-by-step solutions for each question
 6. Include common mistakes students make in explanations
-7. Questions should be appropriate for Malaysian SPM curriculum (Form 4-5)
+7. Questions must match Malaysian Form 5 KSSM Additional Mathematics standard
 8. Use evaluate_math_expression tool to verify numerical answers when needed
 9. DO NOT call get_user_personalization, get_user_preferences, or get_recent_quiz_performance - data already provided
 

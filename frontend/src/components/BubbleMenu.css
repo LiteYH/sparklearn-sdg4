@@ -8,7 +8,7 @@
   gap: 16px;
   padding: 0 2em;
   pointer-events: none;
-  z-index: 99;
+  z-index: 10;
 }
 
 .bubble-menu.fixed {
@@ -128,8 +128,10 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  z-index: 98;
+  z-index: 1;
   padding: 40px 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .bubble-menu-items.fixed {
@@ -332,7 +334,13 @@
 
 @media (max-width: 899px) {
   .bubble-menu-items {
-    padding-top: 120px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+    align-items: flex-start;
+  }
+
+  .bubble-menu-items .pill-list {
+    padding: 20px 16px;
   }
 
   .bubble-menu-items .pill-link {
