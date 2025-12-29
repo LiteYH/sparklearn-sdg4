@@ -46,24 +46,38 @@ except ImportError:
 
 
 # Malaysian Secondary School Math Topics - Integration Focus
-# Based on Form 4-5 KSSM/SPM Syllabus
+# Based on Form 5 KSSM Additional Mathematics (Matematik Tambahan) Syllabus
+# Chapter 3: Integration (Kamiran)
+# NOTE: Integration is EXCLUSIVELY taught in Additional Mathematics, NOT in core Mathematics
 MALAYSIAN_MATH_TOPICS = [
-    # Integration Topics (Form 5 - SPM Level)
-    "Integration - Basic Power Rule",
-    "Integration - Linear Functions",
-    "Integration - Polynomial Functions",
-    "Integration - Exponential Functions (e^x)",
-    "Integration - Trigonometric Functions (sin, cos, tan)",
-    "Integration - Constant Multiple Rule",
-    "Integration - Sum and Difference Rules",
-    "Definite Integration - Area Under Curves",
-    "Definite Integration - Area Between Curves",
-    "Definite Integration - Limits of Integration",
-    "Integration Applications - Kinematics (velocity to displacement)",
-    "Integration Applications - Motion Problems",
-    "Integration by Substitution (Simple)",
-    "Integration - Finding Constant of Integration",
-    "Integration - Reverse Chain Rule"
+    # 1. Integration as the Inverse of Differentiation
+    "Integration as Inverse of Differentiation - Understanding reverse process",
+    "Integration - Relating f(x) to its primitive function",
+    
+    # 2. Indefinite Integrals (Kamiran Tak Tentu)
+    "Indefinite Integrals - Integration of a Constant: ∫a dx = ax + c",
+    "Indefinite Integrals - Integration of Algebraic Functions: ∫ax^n dx",
+    "Indefinite Integrals - Integration of Linear Functions to a Power: ∫(ax+b)^n dx",
+    "Indefinite Integrals - Finding Constant of Integration using boundary conditions",
+    "Indefinite Integrals - Finding equation of curve given gradient function",
+    
+    # 3. Definite Integrals (Kamiran Tentu)
+    "Definite Integrals - Evaluating ∫[a to b] f(x)dx = F(b) - F(a)",
+    "Definite Integrals - Property: ∫[a to b] f(x)dx = -∫[b to a] f(x)dx",
+    "Definite Integrals - Property: ∫[a to b] + ∫[b to c] = ∫[a to c]",
+    "Definite Integrals - Property: ∫[a to b] kf(x)dx = k∫[a to b] f(x)dx",
+    
+    # 4. Applications of Integration
+    "Integration Applications - Area under curve with respect to x-axis",
+    "Integration Applications - Area under curve with respect to y-axis",
+    "Integration Applications - Area bounded by curve and straight line",
+    "Integration Applications - Area below x-axis (using modulus)",
+    "Integration Applications - Volume of revolution about x-axis: V = π∫y²dx",
+    "Integration Applications - Volume of revolution about y-axis: V = π∫x²dy",
+    "Integration Applications - Volume of region bounded by curves",
+    
+    # Important Note: NO trigonometric, exponential, or advanced techniques
+    # Simple polynomials only for SPM level
 ]
 
 
@@ -263,6 +277,76 @@ class QuizGenerationService:
         }
         return marks_map.get(difficulty, 4)
     
+    def _validate_and_fix_duplicate_options(self, questions: List) -> List:
+        """
+        Validate multiple choice questions for duplicate options and fix them.
+        
+        Args:
+            questions: List of QuestionGenerationOutput objects
+            
+        Returns:
+            List of validated questions with unique options
+        """
+        import re
+        
+        for question in questions:
+            # Only process multiple choice questions
+            if question.question_type != QuestionType.MULTIPLE_CHOICE or not question.options:
+                continue
+            
+            # Check for duplicates
+            option_texts = [opt.option_text.strip() for opt in question.options]
+            seen = {}
+            duplicates = []
+            
+            for i, text in enumerate(option_texts):
+                # Normalize for comparison (remove extra spaces, handle LaTeX variations)
+                normalized = re.sub(r'\s+', ' ', text.strip())
+                if normalized in seen:
+                    duplicates.append(i)
+                else:
+                    seen[normalized] = i
+            
+            # Fix duplicates by generating alternative wrong answers
+            if duplicates:
+                print(f"WARNING: Found duplicate options in question {question.question_id}: indices {duplicates}")
+                
+                # Common integration mistake variations to use as replacements
+                mistake_variations = [
+                    lambda t: t.replace('+ c', '').strip() if '+ c' in t else t + ' + c',  # Missing/extra constant
+                    lambda t: t.replace('$', '').replace('\\frac{', '').replace('}', '/').replace('{', '') if '\\frac' in t else t,  # Different notation
+                    lambda t: re.sub(r'(\d+)', lambda m: str(int(m.group(1)) + 1), t, count=1),  # Increment first number
+                    lambda t: re.sub(r'(\d+)', lambda m: str(max(1, int(m.group(1)) - 1)), t, count=1),  # Decrement first number
+                    lambda t: t.replace('+', '-') if '+' in t and '-' not in t else t.replace('-', '+'),  # Sign error
+                    lambda t: re.sub(r'x\^(\d+)', lambda m: f'x^{int(m.group(1)) + 1}', t) if 'x^' in t else t,  # Power increment
+                    lambda t: re.sub(r'x\^(\d+)', lambda m: f'x^{max(1, int(m.group(1)) - 1)}', t) if 'x^' in t else t,  # Power decrement
+                ]
+                
+                for dup_idx in duplicates:
+                    original_text = question.options[dup_idx].option_text
+                    
+                    # Try each variation until we find a unique one
+                    for variation_fn in mistake_variations:
+                        try:
+                            new_text = variation_fn(original_text)
+                            normalized_new = re.sub(r'\s+', ' ', new_text.strip())
+                            
+                            # Check if this new text is unique
+                            if normalized_new not in seen and new_text != original_text:
+                                question.options[dup_idx].option_text = new_text
+                                seen[normalized_new] = dup_idx
+                                print(f"  Fixed option {question.options[dup_idx].option_id}: '{original_text}' -> '{new_text}'")
+                                break
+                        except Exception as e:
+                            continue
+                    else:
+                        # If no variation worked, add a simple suffix
+                        new_text = original_text.replace('$', '') + ' (incorrect)$' if original_text.endswith('$') else original_text + ' (incorrect)'
+                        question.options[dup_idx].option_text = new_text
+                        print(f"  Fallback fix for option {question.options[dup_idx].option_id}: added '(incorrect)' suffix")
+        
+        return questions
+    
     async def generate_quiz(self, request: QuizGenerationRequest) -> QuizGenerationResponse:
         """
         Generate a personalized multi-question quiz using LangChain v1.0 agent
@@ -322,19 +406,48 @@ class QuizGenerationService:
         question_types_list = [qt.value for qt in request.question_types] if request.question_types else ['multiple_choice', 'open_ended']
         
         # Create prompt with context
-        user_prompt = f"""Generate a personalized INTEGRATION quiz with {request.num_questions} questions for a Malaysian secondary school student (Form 5, SPM level).
+        user_prompt = f"""Generate a personalized INTEGRATION quiz with {request.num_questions} questions for a Malaysian Form 5 student (Additional Mathematics - Matematik Tambahan).
 
 IMPORTANT: The user_id for this session is: {user_id}
 DO NOT generate or use any other user_id.
 
-TOPIC RESTRICTION: ALL questions MUST be about INTEGRATION ONLY (Calculus - Form 5).
-Coverage should include:
-- Basic integration (power rule, polynomials)
-- Trigonometric integration (sin, cos, tan)
-- Exponential integration (e^x)
-- Definite integration (area under curves)
-- Integration applications (motion, kinematics)
-- Integration by substitution (simple cases)
+CRITICAL - MALAYSIAN SYLLABUS COMPLIANCE:
+Integration is EXCLUSIVELY taught in Additional Mathematics (Matematik Tambahan), NOT in core Mathematics.
+This is Form 5 KSSM syllabus, Chapter 3: Integration (Kamiran).
+
+TOPIC RESTRICTIONS - ALL questions MUST follow this EXACT syllabus:
+
+1. Integration as Inverse of Differentiation:
+   - Understanding if dy/dx = f(x), then y = ∫f(x)dx
+   - Relating f(x) to its primitive function
+
+2. Indefinite Integrals (Kamiran Tak Tentu) - SIMPLE POLYNOMIALS ONLY:
+   - Integration of constants: ∫a dx = ax + c
+   - Integration of algebraic functions: ∫ax^n dx = ax^(n+1)/(n+1) + c (where n ≠ -1)
+   - Integration of linear functions to a power: ∫(ax+b)^n dx = (ax+b)^(n+1)/(a(n+1)) + c (where n ≠ -1)
+   - Finding constant of integration (c) using given boundary conditions
+   - Finding equation of curve given gradient function dy/dx and a point
+
+3. Definite Integrals (Kamiran Tentu):
+   - Evaluating ∫[a to b] f(x)dx = [F(x)]_a^b = F(b) - F(a)
+   - Properties: ∫[a to b] f(x)dx = -∫[b to a] f(x)dx
+   - Properties: ∫[a to b] f(x)dx + ∫[b to c] f(x)dx = ∫[a to c] f(x)dx
+   - Properties: ∫[a to b] kf(x)dx = k∫[a to b] f(x)dx
+
+4. Applications of Integration:
+   - Area under curve with respect to x-axis: Area = ∫[a to b] y dx
+   - Area under curve with respect to y-axis: Area = ∫[a to b] x dy
+   - Area of region bounded by curve and straight line
+   - Handling areas below x-axis (using modulus)
+   - Volume of revolution about x-axis: V = π∫[a to b] y² dx
+   - Volume of revolution about y-axis: V = π∫[a to b] x² dy
+
+NOT ALLOWED (NOT in SPM syllabus):
+- NO trigonometric integration (sin, cos, tan) - NOT taught at SPM level
+- NO exponential functions (e^x, ln x) - NOT in standard KSSM
+- NO integration by parts - Reserved for Pre-University (STPM/A-Levels)
+- NO partial fractions - Reserved for Pre-University
+- ONLY simple polynomial functions
 
 User Context (already fetched for you):
 - Weak areas: {', '.join(personalization.get('weak_areas', [])) or 'None identified yet'}
@@ -347,7 +460,7 @@ Quiz Requirements:
 - Number of questions: {request.num_questions}
 - Target difficulty: {target_difficulty}
 - Question types to include: {', '.join(question_types_list)}
-- ALL questions MUST be Integration-related
+- ALL questions MUST be Integration-related (simple polynomials only)
 
 CRITICAL Guidelines:
 1. MUST ONLY generate question types specified: {', '.join(question_types_list)}
@@ -355,12 +468,12 @@ CRITICAL Guidelines:
    - If only 'open_ended' is specified, generate ONLY open-ended questions
    - If both are specified, distribute questions between them
    - DO NOT generate question types not in the list
-2. Select questions from diverse INTEGRATION topics only (basic integration, definite integrals, trigonometric integration, applications)
-3. Use proper LaTeX notation with $ delimiters (e.g., $x^2 + 5x + 6 = 0$)
+2. Select questions from diverse INTEGRATION topics (following exact syllabus above)
+3. Use proper LaTeX notation with $ delimiters (e.g., $\\int (3x^2 + 2x) dx$)
 4. Ensure all text is readable - no raw escape sequences or malformed LaTeX
 5. Provide clear step-by-step solutions for each question
 6. Include common mistakes students make in explanations
-7. Questions should be appropriate for Malaysian SPM curriculum (Form 4-5)
+7. Questions must match Malaysian Form 5 KSSM Additional Mathematics standard
 8. Use evaluate_math_expression tool to verify numerical answers when needed
 9. DO NOT call get_user_personalization, get_user_preferences, or get_recent_quiz_performance - data already provided
 
@@ -376,9 +489,35 @@ Difficulty Distribution:
 
 For multiple choice questions:
 - Provide exactly 4 options (A, B, C, D)
-- Make distractors plausible but incorrect
+- CRITICAL: All 4 options MUST be UNIQUE and DISTINCT from each other - NO duplicate answers allowed
+- Double-check that option A, B, C, and D each have DIFFERENT mathematical expressions or values
+- Make distractors plausible but incorrect (e.g., common calculation errors, sign mistakes, missing constants)
 - Indicate the correct option ID (A, B, C, or D)
 - Use LaTeX for mathematical expressions in options
+- Before finalizing, verify no two options have the same answer
+
+EXAMPLE - How to generate a multiple choice question with UNIQUE options:
+Question: Evaluate the indefinite integral: $\\int (3x^2 + 2x) dx$
+Correct Answer: $x^3 + x^2 + c$
+
+Step 1: Calculate the correct answer
+- $\\int 3x^2 dx = x^3$ (using power rule: divide coefficient by new power)
+- $\\int 2x dx = x^2$ (using power rule)
+- Add constant of integration: $x^3 + x^2 + c$
+
+Step 2: Create 3 DIFFERENT wrong options based on common mistakes:
+- Option A (Correct): $x^3 + x^2 + c$ 
+- Option B (Forgot +c): $x^3 + x^2$ ← Missing constant of integration
+- Option C (Wrong coefficient): $3x^3 + 2x^2 + c$ ← Forgot to divide by new power
+- Option D (Sign error): $x^3 - x^2 + c$ ← Wrong sign on second term
+
+Step 3: VERIFY all 4 options are different:
+✓ A ≠ B (A has +c, B doesn't)
+✓ A ≠ C (different coefficients)
+✓ A ≠ D (different sign)
+✓ B ≠ C ≠ D (all different)
+
+NEVER generate options where two or more have the SAME mathematical expression!
 
 For open-ended questions:
 - These will allow file uploads (PDF, JPG, PNG) for students to show their working
@@ -412,7 +551,10 @@ IMPORTANT GUIDELINES:
 - ALWAYS use the evaluate_math_expression tool to verify numerical answers
 
 Question Types (generate ONLY the types specified in user request):
-1. Multiple Choice: Provide exactly 4 options (A, B, C, D) with plausible distractors
+1. Multiple Choice: Provide exactly 4 UNIQUE options (A, B, C, D) with plausible distractors
+   - CRITICAL: Each option MUST be different - NO duplicate answers
+   - Common distractors: wrong signs, missing +c, incorrect coefficients, power rule errors
+   - Verify all 4 options are mathematically distinct before submitting
 2. Open-ended: Questions that require detailed working
 
 IMPORTANT: Only generate question types that are explicitly requested by the user.
@@ -451,8 +593,49 @@ Detailed solution steps, explanations, and personalization notes will be provide
                 "messages": [{"role": "user", "content": user_prompt}]
             })
             
+            # Debug: print result keys
+            print(f"Agent result keys: {result.keys()}")
+            print(f"Agent result: {result}")
+            
             # Extract structured response from agent output
-            quiz_generation_output: QuizGenerationOutput = result["structured_response"]
+            if "structured_response" in result:
+                quiz_generation_output: QuizGenerationOutput = result["structured_response"]
+            elif "messages" in result:
+                # Check if structured response is in the last message
+                messages = result["messages"]
+                print(f"Number of messages: {len(messages)}")
+                for i, msg in enumerate(messages):
+                    print(f"Message {i}: {type(msg)} - {getattr(msg, 'type', 'no type')} - {getattr(msg, 'content', 'no content')[:200]}...")
+                    if hasattr(msg, 'tool_calls') and msg.tool_calls:
+                        print(f"  Tool calls: {msg.tool_calls}")
+                        for tool_call in msg.tool_calls:
+                            if hasattr(tool_call, 'args'):
+                                print(f"    Args: {tool_call.args}")
+                
+                # Try to find structured response in tool calls
+                last_message = messages[-1] if messages else None
+                if last_message and hasattr(last_message, 'tool_calls') and last_message.tool_calls:
+                    for tool_call in last_message.tool_calls:
+                        if hasattr(tool_call, 'args') and tool_call.args:
+                            try:
+                                # The structured response might be in the tool call args
+                                quiz_generation_output = QuizGenerationOutput(**tool_call.args)
+                                print("Found structured response in tool call args")
+                                break
+                            except Exception as e:
+                                print(f"Failed to parse tool call args as QuizGenerationOutput: {e}")
+                                continue
+                    else:
+                        raise Exception(f"No structured response found in tool calls. Messages: {len(messages)}")
+                else:
+                    raise Exception(f"No tool calls found in last message. Last message type: {type(last_message)}")
+            else:
+                # Try alternative keys or handle the case where structured response is missing
+                print(f"structured_response not found in result. Available keys: {list(result.keys())}")
+                raise Exception(f"No structured response received from agent. Result keys: {list(result.keys())}")
+            
+            # Validate and fix duplicate options in multiple choice questions
+            validated_questions = self._validate_and_fix_duplicate_options(quiz_generation_output.questions)
             
             # Convert QuizGenerationOutput to QuizOutput for storage
             # Add empty fields that will be populated during marking
@@ -471,7 +654,7 @@ Detailed solution steps, explanations, and personalization notes will be provide
                     latex_expressions=[],
                     common_mistakes=[]
                 )
-                for q in quiz_generation_output.questions
+                for q in validated_questions
             ]
             
             quiz_data = QuizOutput(
@@ -600,8 +783,27 @@ Return as JSON:
             
             # Evaluate based on question type
             if question.question_type == QuestionType.MULTIPLE_CHOICE:
-                # Simple exact match for multiple choice
+                # Check for exact match first
                 is_correct = user_answer.upper() == question.correct_answer.upper()
+                
+                # If not exact match, check if user selected an option with identical text to the correct answer
+                # This handles cases where options A and B might have the same text
+                # if not is_correct and question.options:
+                #     # Find the correct option text
+                #     correct_option = next(
+                #         (opt for opt in question.options if opt.option_id.upper() == question.correct_answer.upper()),
+                #         None
+                #     )
+                #     # Find the user's option text
+                #     user_option = next(
+                #         (opt for opt in question.options if opt.option_id.upper() == user_answer.upper()),
+                #         None
+                #     )
+                    
+                #     # If both options exist and have identical text, mark as correct
+                #     if correct_option and user_option and correct_option.option_text.strip() == user_option.option_text.strip():
+                #         is_correct = True
+                
                 marks_earned = marks_possible if is_correct else 0
                 
                 if is_correct:

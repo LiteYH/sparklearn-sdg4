@@ -39,22 +39,31 @@ class LeaderboardService:
         # Get users with their stats
         users_response = self.supabase.table("users").select(
             "id, username, total_points, current_streak"
-        ).order("total_points", desc=True).execute()
+        ).execute()
         
         users = users_response.data
         
-        # Calculate quiz stats for each user
-        entries = []
-        current_user_rank = None
+        # Calculate stats for each user and filter by timeframe
+        user_stats = []
         
-        for idx, user in enumerate(users, start=1):
-            # Get quiz count and average accuracy
-            quiz_response = self.supabase.table("quiz_results").select("accuracy").eq(
-                "user_id", user["id"]
-            ).execute()
+        for user in users:
+            # Get all quiz results for the user
+            quiz_response = self.supabase.table("quiz_results").select(
+                "accuracy, score, completed_at"
+            ).eq("user_id", user["id"]).execute()
             
             quizzes = quiz_response.data
+            
+            # Apply timeframe filter if needed
+            if timeframe != "all_time":
+                quizzes = self._filter_by_timeframe(quizzes, timeframe)
+                # Skip users with no activity in this timeframe
+                if not quizzes:
+                    continue
+            
+            # Calculate stats based on filtered quizzes
             total_quizzes = len(quizzes)
+            timeframe_points = sum(q.get("score", 0) for q in quizzes)
             avg_accuracy = sum(q.get("accuracy", 0) for q in quizzes) / total_quizzes if total_quizzes > 0 else 0
             
             # Get user's badges
@@ -73,33 +82,45 @@ class LeaderboardService:
                         icon_url=badge.get("icon_url")
                     ))
             
-            # Apply timeframe filter if needed
-            if timeframe != "all_time":
-                filtered_quizzes = self._filter_by_timeframe(quizzes, timeframe)
-                if not filtered_quizzes:
-                    continue
+            user_stats.append({
+                "user_id": user["id"],
+                "username": user["username"],
+                "points": timeframe_points if timeframe != "all_time" else user["total_points"],
+                "current_streak": user["current_streak"],
+                "total_quizzes": total_quizzes,
+                "average_accuracy": avg_accuracy,
+                "badges": badges
+            })
+        
+        # Sort by points descending
+        user_stats.sort(key=lambda x: x["points"], reverse=True)
+        
+        # Apply pagination and create entries
+        entries = []
+        current_user_rank = None
+        
+        for idx, user_data in enumerate(user_stats, start=1):
+            # Track current user's rank
+            if current_user_id and user_data["user_id"] == current_user_id:
+                current_user_rank = idx
             
             # Check if this is within our pagination range
             if offset <= idx - 1 < offset + limit:
                 entry = LeaderboardEntry(
                     rank=idx,
-                    user_id=user["id"],
-                    username=user["username"],
-                    total_points=user["total_points"],
-                    current_streak=user["current_streak"],
-                    total_quizzes=total_quizzes,
-                    average_accuracy=round(avg_accuracy, 2),
-                    badges=badges
+                    user_id=user_data["user_id"],
+                    username=user_data["username"],
+                    total_points=user_data["points"],
+                    current_streak=user_data["current_streak"],
+                    total_quizzes=user_data["total_quizzes"],
+                    average_accuracy=round(user_data["average_accuracy"], 2),
+                    badges=user_data["badges"]
                 )
                 entries.append(entry)
-            
-            # Track current user's rank
-            if current_user_id and user["id"] == current_user_id:
-                current_user_rank = idx
         
         return LeaderboardResponse(
             entries=entries,
-            total_users=len(users),
+            total_users=len(user_stats),
             current_user_rank=current_user_rank,
             last_updated=date.today()
         )

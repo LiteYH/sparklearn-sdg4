@@ -42,18 +42,30 @@ class DailyQuestionOutput(BaseModel):
     common_mistakes: List[str] = Field(default_factory=list, description="Common student errors")
 
 
-# Malaysian Secondary School Math Integration Topics (Form 5 SPM Level)
+# Malaysian Secondary School Math Integration Topics
+# Form 5 KSSM Additional Mathematics (Matematik Tambahan) - Chapter 3: Integration
+# NOTE: Integration is taught ONLY in Additional Mathematics, NOT in core Mathematics
 MATH_INTEGRATION_TOPICS = [
-    "Basic Integration (Power Rule)",
-    "Integration of Polynomials",
-    "Integration of Exponential Functions (e^x)",
-    "Integration of Trigonometric Functions (sin, cos, tan)",
-    "Integration by Substitution (Simple)",
-    "Definite Integrals - Basic",
-    "Definite Integrals - Area Under Curves",
-    "Definite Integrals - Area Between Curves",
-    "Integration Applications - Kinematics (velocity to displacement)",
-    "Integration - Finding Constant of Integration",
+    # Integration as Inverse of Differentiation
+    "Integration as Inverse of Differentiation - Understanding reverse process",
+    
+    # Indefinite Integrals (Kamiran Tak Tentu) - Simple Polynomials Only
+    "Indefinite Integrals - Integration of Constants: ∫a dx",
+    "Indefinite Integrals - Integration of Algebraic Functions: ∫ax^n dx (n ≠ -1)",
+    "Indefinite Integrals - Integration of Linear Functions: ∫(ax+b)^n dx (n ≠ -1)",
+    "Indefinite Integrals - Finding Constant c using boundary conditions",
+    "Indefinite Integrals - Finding equation of curve from gradient",
+    
+    # Definite Integrals (Kamiran Tentu)
+    "Definite Integrals - Evaluating ∫[a,b] f(x)dx",
+    "Definite Integrals - Properties and calculations",
+    
+    # Applications (Simple polynomial cases only)
+    "Integration Applications - Area under curve (x-axis)",
+    "Integration Applications - Area under curve (y-axis)",
+    "Integration Applications - Area bounded by curve and line",
+    "Integration Applications - Volume of revolution about x-axis",
+    "Integration Applications - Volume of revolution about y-axis",
 ]
 
 
@@ -269,19 +281,37 @@ class DailyQuestionService:
             raise Exception(f"Failed to parse user context: {str(e)}")
         
         # Create prompt with context
-        user_prompt = f"""Generate a personalized daily INTEGRATION question for a Malaysian secondary school student (Form 5, SPM level).
+        user_prompt = f"""Generate a personalized daily INTEGRATION question for a Malaysian Form 5 student (Additional Mathematics - Matematik Tambahan).
 
 IMPORTANT: The user_id for this session is: {user_id}
 DO NOT generate or use any other user_id. If you need to call any tools that require user_id, you MUST use exactly: {user_id}
 
-TOPIC RESTRICTION: The question MUST be about INTEGRATION ONLY (Calculus - Form 5).
-Valid integration topics only:
-- Basic integration (power rule, polynomials)
-- Trigonometric integration (sin, cos, tan)
-- Exponential integration (e^x)
-- Definite integration (area under curves)
-- Integration applications (motion, kinematics)
-- Integration by substitution (simple cases)
+CRITICAL - MALAYSIAN SYLLABUS COMPLIANCE:
+Integration is EXCLUSIVELY taught in Additional Mathematics (Matematik Tambahan), NOT in core Mathematics.
+This is Form 5 KSSM syllabus, Chapter 3: Integration (Kamiran).
+
+TOPIC RESTRICTION - The question MUST follow this EXACT syllabus (SIMPLE POLYNOMIALS ONLY):
+
+1. Integration as Inverse of Differentiation
+2. Indefinite Integrals (Kamiran Tak Tentu):
+   - Integration of constants: ∫a dx = ax + c
+   - Algebraic functions: ∫ax^n dx (n ≠ -1)
+   - Linear functions: ∫(ax+b)^n dx (n ≠ -1)
+   - Finding constant c from boundary conditions
+   - Finding curve equation from gradient
+3. Definite Integrals (Kamiran Tentu):
+   - Evaluating ∫[a,b] f(x)dx
+   - Properties of definite integrals
+4. Applications:
+   - Area under curve (x-axis, y-axis)
+   - Area bounded by curves
+   - Volume of revolution (x-axis, y-axis)
+
+NOT ALLOWED (NOT in SPM syllabus):
+- NO trigonometric functions (sin, cos, tan)
+- NO exponentials (e^x, ln x)
+- NO advanced techniques (by parts, partial fractions)
+- ONLY simple polynomials
 
 User Context (already fetched for you):
 - Weak areas: {', '.join(personalization.get('weak_areas', [])) or 'None identified yet'}
@@ -291,16 +321,16 @@ User Context (already fetched for you):
 - Recent performance: {performance.get('average_accuracy', 0):.1f}% average accuracy
 
 Guidelines:
-1. Focus on INTEGRATION weak areas if identified, otherwise choose from: {', '.join(MATH_INTEGRATION_TOPICS[:5])}
+1. Focus on INTEGRATION weak areas if identified, otherwise choose from syllabus topics above
 2. Match the recommended difficulty level
 3. Use proper LaTeX notation (e.g., \\int, \\frac, etc.)
 4. Provide clear step-by-step solutions
 5. Include common mistakes students make
-6. Question MUST be Integration-related (Form 5 SPM curriculum)
+6. Question MUST be Integration-related (Form 5 KSSM Additional Maths)
 7. Use the evaluate_math_expression tool to verify your answer is correct
 8. DO NOT call get_user_personalization, get_user_preferences, or get_recent_quiz_performance - the data is already provided above
 
-Generate ONE comprehensive INTEGRATION question with accurate answer."""
+Generate ONE comprehensive INTEGRATION question with accurate answer (simple polynomials only)."""
         
         try:
             # Create agent with structured output using response_format
@@ -312,19 +342,35 @@ Generate ONE comprehensive INTEGRATION question with accurate answer."""
                     # self.get_recent_quiz_performance,
                     self.evaluate_math_expression
                 ],
-                system_prompt="""You are an expert INTEGRATION educator specializing in Calculus for Malaysian secondary school students (Form 5, SPM level).
+                system_prompt="""You are an expert Integration educator specializing in Malaysian Form 5 Additional Mathematics (Matematik Tambahan) - KSSM syllabus.
 
 Your task is to generate a personalized daily INTEGRATION question that:
 1. Matches the user's current skill level and personalization data
 2. Focuses on their weak areas in INTEGRATION to help them improve
-3. Is appropriate for Malaysian Form 5 curriculum (KSSM/SPM Integration topics)
+3. STRICTLY follows the Malaysian Form 5 KSSM Additional Mathematics syllabus
 4. Uses clear mathematical notation and proper formatting
 5. Includes step-by-step solution guidance
 
+CRITICAL - SYLLABUS COMPLIANCE:
+- Integration is taught ONLY in Additional Mathematics (Matematik Tambahan), Chapter 3
+- ONLY simple polynomial functions are covered at SPM level
+- NO trigonometric integration (sin, cos, tan) - NOT in SPM syllabus
+- NO exponential functions (e^x, ln x) - NOT in standard KSSM  
+- NO advanced techniques (integration by parts, partial fractions) - Pre-U only
+
+Allowed Integration Topics (KSSM Form 5 - Simple Polynomials Only):
+1. Integration as inverse of differentiation
+2. Indefinite integrals: ∫ax^n dx where n ≠ -1
+3. Indefinite integrals: ∫(ax+b)^n dx where n ≠ -1
+4. Finding constant of integration from boundary conditions
+5. Finding equation of curve from gradient function
+6. Definite integrals: ∫[a to b] f(x)dx
+7. Properties of definite integrals
+8. Applications: Area under curve (x-axis and y-axis)
+9. Applications: Area bounded by curve and line
+10. Applications: Volume of revolution about axes
+
 IMPORTANT GUIDELINES:
-- Topics should ONLY be INTEGRATION from the Malaysian Form 5 syllabus
-- Valid topics: Basic integration, definite integrals, trigonometric integration, exponential integration, integration by substitution, area under curves, integration applications
-- DO NOT include: Differentiation, Algebra, Geometry, Statistics, or any non-Integration topics
 - Questions should be at the appropriate difficulty level (easy, medium, or hard)
 - Use LaTeX notation for mathematical expressions (e.g., \\int, \\frac, etc.)
 - Provide comprehensive solution steps with explanations
@@ -341,7 +387,8 @@ CRITICAL - Tool Usage Rules:
 When generating a question:
 1. Use the user context already provided in the prompt
 2. Use the evaluate_math_expression tool to verify your answer
-3. Generate ONE high-quality question with all required fields""",
+3. Generate ONE high-quality question with all required fields
+4. Ensure the question uses ONLY simple polynomial functions (no trig, no exponentials)""",
                 response_format=ToolStrategy(DailyQuestionOutput)
             )
             

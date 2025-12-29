@@ -190,11 +190,12 @@ class UserService:
     async def update_streak(self, user_id: str, quiz_date: date, is_correct: bool = True) -> dict:
         """
         Update user's streak based on quiz completion date.
+        Streak continues as long as user completes ANY quiz daily, regardless of correctness.
         
         Args:
             user_id: User's internal ID
             quiz_date: Date of quiz completion
-            is_correct: Whether the answer was correct (only correct answers maintain streak)
+            is_correct: Whether the answer was correct (no longer affects streak)
         """
         user = await self.get_user_by_id(user_id)
         if not user:
@@ -204,30 +205,27 @@ class UserService:
         current_streak = user.get("current_streak", 0)
         longest_streak = user.get("longest_streak", 0)
         
-        # Only update streak if answer is correct
-        if is_correct:
-            if last_quiz_date:
-                if isinstance(last_quiz_date, str):
-                    last_quiz_date = datetime.fromisoformat(last_quiz_date).date()
-                
-                days_diff = (quiz_date - last_quiz_date).days
-                
-                if days_diff == 1:
-                    # Consecutive day - increment streak
-                    current_streak += 1
-                elif days_diff > 1:
-                    # Missed days - reset streak
-                    current_streak = 1
-                # days_diff == 0 means same day (shouldn't happen but keep current streak)
-            else:
-                # First daily quiz or no previous date
-                current_streak = 1
+        # Update streak for ANY quiz completion (correctness no longer matters)
+        if last_quiz_date:
+            if isinstance(last_quiz_date, str):
+                last_quiz_date = datetime.fromisoformat(last_quiz_date).date()
             
-            if current_streak > longest_streak:
-                longest_streak = current_streak
+            days_diff = (quiz_date - last_quiz_date).days
+            
+            if days_diff == 1:
+                # Consecutive day - increment streak
+                current_streak += 1
+            elif days_diff > 1:
+                # Missed days - reset streak to 1 (starting fresh)
+                current_streak = 1
+            # days_diff == 0 means same day - keep current streak
         else:
-            # Wrong answer - break the streak
-            current_streak = 0
+            # First daily quiz or no previous date
+            current_streak = 1
+        
+        # Update longest streak if current streak is higher
+        if current_streak > longest_streak:
+            longest_streak = current_streak
         
         response = self.supabase.table("users").update({
             "current_streak": current_streak,
@@ -396,7 +394,7 @@ class UserService:
             "available_badges": available_badges
         }
         
-        # Get recent quizzes (last 5)
+        # Get recent quizzes (last 20 to cover weekly activity chart)
         recent_quizzes = [
             RecentQuiz(
                 id=q.get("id"),
@@ -406,7 +404,7 @@ class UserService:
                 accuracy=q.get("accuracy"),
                 completed_at=q.get("completed_at")
             )
-            for q in quiz_results[:5]
+            for q in quiz_results[:20]
         ]
         
         # Get AI recommendations if available

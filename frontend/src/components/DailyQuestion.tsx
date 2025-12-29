@@ -181,21 +181,21 @@ export default function DailyQuestion() {
   }
 
   return (
-    <Card className="bg-purple-300 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] transform rotate-1">
-      <CardHeader>
+    <Card className="bg-purple-300 neo-border neo-shadow-lg transform rotate-1">
+      <CardHeader className="p-3 sm:p-4 md:p-6">
         <CardTitle className="flex items-center gap-2 text-black">
-          <Sparkles className="h-6 w-6 text-black" />
-          <span className="font-black uppercase">Daily Math Challenge</span>
+          <Sparkles className="h-5 w-5 sm:h-6 sm:w-6 text-black" />
+          <span className="font-black uppercase text-sm sm:text-base md:text-lg">Daily Math Challenge</span>
         </CardTitle>
-        <CardDescription className="text-black font-bold text-base">
+        <CardDescription className="text-black font-bold text-xs sm:text-sm md:text-base">
           {question.topic} • {question.difficulty.charAt(0).toUpperCase() + question.difficulty.slice(1)}
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3 sm:space-y-4 p-3 sm:p-4 md:p-6">
         {/* Question */}
-        <div className="p-6 bg-white border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-          <h3 className="font-black text-black uppercase text-sm mb-2">Evaluate</h3>
-          <MathText className="text-2xl text-black leading-relaxed font-bold">
+        <div className="p-3 sm:p-4 md:p-6 bg-white neo-border neo-shadow">
+          <h3 className="font-black text-black uppercase text-xs sm:text-sm mb-2">Evaluate</h3>
+          <MathText className="text-lg sm:text-xl md:text-2xl text-black leading-relaxed font-bold">
             {question.question_text}
           </MathText>
         </div>
@@ -203,12 +203,12 @@ export default function DailyQuestion() {
         {/* Answer Input */}
         {!result && (
           <div className="space-y-2">
-            <label className="text-sm text-black font-black uppercase">Your Answer:</label>
+            <label className="text-xs sm:text-sm text-black font-black uppercase">Your Answer:</label>
             <Input
               value={userAnswer}
               onChange={(e) => setUserAnswer(e.target.value)}
               placeholder="Enter your answer..."
-              className="bg-white border-4 border-black text-black placeholder:text-gray-500 font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
+              className="bg-white neo-border text-black placeholder:text-gray-500 font-bold neo-shadow"
               disabled={loading}
             />
           </div>
@@ -216,28 +216,28 @@ export default function DailyQuestion() {
 
         {/* Result */}
         {result && (
-          <div className={`p-6 border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] ${
+          <div className={`p-3 sm:p-4 md:p-6 neo-border neo-shadow ${
             result.is_correct ? "bg-green-300" : "bg-red-300"
           }`}>
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-2 sm:gap-3">
               {result.is_correct ? (
-                <CheckCircle2 className="h-7 w-7 text-black flex-shrink-0" />
+                <CheckCircle2 className="h-6 w-6 sm:h-7 sm:w-7 text-black flex-shrink-0" />
               ) : (
-                <XCircle className="h-7 w-7 text-black flex-shrink-0" />
+                <XCircle className="h-6 w-6 sm:h-7 sm:w-7 text-black flex-shrink-0" />
               )}
-              <div className="flex-1 space-y-3">
+              <div className="flex-1 space-y-2 sm:space-y-3">
                 {result.is_correct ? (
                   <>
-                    <p className="font-black text-2xl text-black uppercase">Correct! 🎉</p>
-                    <p className="text-black font-bold text-lg">
+                    <p className="font-black text-xl sm:text-2xl text-black uppercase">Correct! 🎉</p>
+                    <p className="text-black font-bold text-sm sm:text-base md:text-lg">
                       You earned {result.points_earned} points!
                       {result.streak_updated && " Your streak has been updated!"}
                     </p>
                   </>
                 ) : (
                   <>
-                    <p className="font-black text-2xl text-black uppercase">Not Quite Right</p>
-                    <div className="space-y-2 font-bold text-black">
+                    <p className="font-black text-xl sm:text-2xl text-black uppercase">Not Quite Right</p>
+                    <div className="space-y-2 font-bold text-black text-sm sm:text-base">
                       <p>
                         Your answer: <MathText className="inline">{result.user_answer}</MathText>
                       </p>
@@ -250,12 +250,12 @@ export default function DailyQuestion() {
                 
                 {/* AI Feedback */}
                 {result.ai_feedback && (
-                  <div className="mt-4 pt-4 border-t-4 border-black">
+                  <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t-2 sm:border-t-4 border-black">
                     <div className="flex items-center gap-2 mb-2">
-                      <Brain className="h-5 w-5 text-black" />
-                      <p className="font-black text-black uppercase text-sm">AI Teacher Feedback:</p>
+                      <Brain className="h-4 w-4 sm:h-5 sm:w-5 text-black" />
+                      <p className="font-black text-black uppercase text-xs sm:text-sm">AI Teacher Feedback:</p>
                     </div>
-                    <MathText className="text-black font-bold">{result.ai_feedback}</MathText>
+                    <MathText className="text-black font-bold text-xs sm:text-sm md:text-base">{result.ai_feedback}</MathText>
                   </div>
                 )}
               </div>
@@ -265,12 +265,12 @@ export default function DailyQuestion() {
 
         {/* Solution Steps */}
         {showSolution && result && result.solution_steps.length > 0 && (
-          <div className="space-y-2 p-4 bg-blue-300 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-            <h4 className="font-black text-black flex items-center gap-2 uppercase">
-              <Brain className="h-5 w-5 text-black" />
+          <div className="space-y-2 p-3 sm:p-4 bg-blue-300 neo-border neo-shadow">
+            <h4 className="font-black text-black flex items-center gap-2 uppercase text-xs sm:text-sm">
+              <Brain className="h-4 w-4 sm:h-5 sm:w-5 text-black" />
               Solution Steps:
             </h4>
-            <ol className="list-decimal list-inside space-y-2 text-black text-sm font-bold">
+            <ol className="list-decimal list-inside space-y-2 text-black text-xs sm:text-sm font-bold">
               {result.solution_steps.map((step, idx) => (
                 <li key={idx} className="ml-2">
                   <MathText className="inline">{step}</MathText>
@@ -278,16 +278,16 @@ export default function DailyQuestion() {
               ))}
             </ol>
             {result.explanation && (
-              <MathText className="text-sm text-black mt-3 font-bold">{result.explanation}</MathText>
+              <MathText className="text-xs sm:text-sm text-black mt-3 font-bold">{result.explanation}</MathText>
             )}
           </div>
         )}
 
         {/* Common Mistakes */}
         {question.common_mistakes.length > 0 && (
-          <div className="p-4 bg-yellow-300 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-            <h4 className="font-black text-black text-sm mb-2 uppercase">Common Mistakes to Avoid:</h4>
-            <ul className="list-disc list-inside space-y-1 text-black text-sm font-bold">
+          <div className="p-3 sm:p-4 bg-yellow-300 neo-border neo-shadow">
+            <h4 className="font-black text-black text-xs sm:text-sm mb-2 uppercase">Common Mistakes to Avoid:</h4>
+            <ul className="list-disc list-inside space-y-1 text-black text-xs sm:text-sm font-bold">
               {question.common_mistakes.map((mistake, idx) => (
                 <li key={idx}>
                   <MathText className="inline">{mistake}</MathText>
@@ -303,16 +303,16 @@ export default function DailyQuestion() {
           </Alert>
         )}
       </CardContent>
-      <CardFooter className="flex gap-2">
+      <CardFooter className="flex gap-2 p-3 sm:p-4 md:p-6">
         {!result ? (
           <Button
             onClick={submitAnswer}
             disabled={loading || !userAnswer.trim()}
-            className="flex-1 bg-green-400 hover:bg-green-300 text-black font-black uppercase border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 min-h-[44px] bg-green-400 hover:bg-green-300 text-black font-black uppercase neo-border neo-shadow hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] transition-all disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-sm md:text-base"
           >
             {loading ? (
               <>
-                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                <Loader2 className="mr-2 h-4 w-4 sm:h-5 sm:w-5 animate-spin" />
                 Submitting...
               </>
             ) : (
@@ -327,7 +327,7 @@ export default function DailyQuestion() {
               setResult(null);
               setShowSolution(false);
             }}
-            className="flex-1 bg-red-400 hover:bg-red-300 text-black font-black uppercase border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
+            className="flex-1 min-h-[44px] bg-red-400 hover:bg-red-300 text-black font-black uppercase neo-border neo-shadow hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] transition-all text-xs sm:text-sm md:text-base"
           >
             Close
           </Button>
