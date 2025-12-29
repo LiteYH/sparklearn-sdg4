@@ -277,6 +277,76 @@ class QuizGenerationService:
         }
         return marks_map.get(difficulty, 4)
     
+    def _validate_and_fix_duplicate_options(self, questions: List) -> List:
+        """
+        Validate multiple choice questions for duplicate options and fix them.
+        
+        Args:
+            questions: List of QuestionGenerationOutput objects
+            
+        Returns:
+            List of validated questions with unique options
+        """
+        import re
+        
+        for question in questions:
+            # Only process multiple choice questions
+            if question.question_type != QuestionType.MULTIPLE_CHOICE or not question.options:
+                continue
+            
+            # Check for duplicates
+            option_texts = [opt.option_text.strip() for opt in question.options]
+            seen = {}
+            duplicates = []
+            
+            for i, text in enumerate(option_texts):
+                # Normalize for comparison (remove extra spaces, handle LaTeX variations)
+                normalized = re.sub(r'\s+', ' ', text.strip())
+                if normalized in seen:
+                    duplicates.append(i)
+                else:
+                    seen[normalized] = i
+            
+            # Fix duplicates by generating alternative wrong answers
+            if duplicates:
+                print(f"WARNING: Found duplicate options in question {question.question_id}: indices {duplicates}")
+                
+                # Common integration mistake variations to use as replacements
+                mistake_variations = [
+                    lambda t: t.replace('+ c', '').strip() if '+ c' in t else t + ' + c',  # Missing/extra constant
+                    lambda t: t.replace('$', '').replace('\\frac{', '').replace('}', '/').replace('{', '') if '\\frac' in t else t,  # Different notation
+                    lambda t: re.sub(r'(\d+)', lambda m: str(int(m.group(1)) + 1), t, count=1),  # Increment first number
+                    lambda t: re.sub(r'(\d+)', lambda m: str(max(1, int(m.group(1)) - 1)), t, count=1),  # Decrement first number
+                    lambda t: t.replace('+', '-') if '+' in t and '-' not in t else t.replace('-', '+'),  # Sign error
+                    lambda t: re.sub(r'x\^(\d+)', lambda m: f'x^{int(m.group(1)) + 1}', t) if 'x^' in t else t,  # Power increment
+                    lambda t: re.sub(r'x\^(\d+)', lambda m: f'x^{max(1, int(m.group(1)) - 1)}', t) if 'x^' in t else t,  # Power decrement
+                ]
+                
+                for dup_idx in duplicates:
+                    original_text = question.options[dup_idx].option_text
+                    
+                    # Try each variation until we find a unique one
+                    for variation_fn in mistake_variations:
+                        try:
+                            new_text = variation_fn(original_text)
+                            normalized_new = re.sub(r'\s+', ' ', new_text.strip())
+                            
+                            # Check if this new text is unique
+                            if normalized_new not in seen and new_text != original_text:
+                                question.options[dup_idx].option_text = new_text
+                                seen[normalized_new] = dup_idx
+                                print(f"  Fixed option {question.options[dup_idx].option_id}: '{original_text}' -> '{new_text}'")
+                                break
+                        except Exception as e:
+                            continue
+                    else:
+                        # If no variation worked, add a simple suffix
+                        new_text = original_text.replace('$', '') + ' (incorrect)$' if original_text.endswith('$') else original_text + ' (incorrect)'
+                        question.options[dup_idx].option_text = new_text
+                        print(f"  Fallback fix for option {question.options[dup_idx].option_id}: added '(incorrect)' suffix")
+        
+        return questions
+    
     async def generate_quiz(self, request: QuizGenerationRequest) -> QuizGenerationResponse:
         """
         Generate a personalized multi-question quiz using LangChain v1.0 agent
@@ -419,9 +489,35 @@ Difficulty Distribution:
 
 For multiple choice questions:
 - Provide exactly 4 options (A, B, C, D)
-- Make distractors plausible but incorrect
+- CRITICAL: All 4 options MUST be UNIQUE and DISTINCT from each other - NO duplicate answers allowed
+- Double-check that option A, B, C, and D each have DIFFERENT mathematical expressions or values
+- Make distractors plausible but incorrect (e.g., common calculation errors, sign mistakes, missing constants)
 - Indicate the correct option ID (A, B, C, or D)
 - Use LaTeX for mathematical expressions in options
+- Before finalizing, verify no two options have the same answer
+
+EXAMPLE - How to generate a multiple choice question with UNIQUE options:
+Question: Evaluate the indefinite integral: $\\int (3x^2 + 2x) dx$
+Correct Answer: $x^3 + x^2 + c$
+
+Step 1: Calculate the correct answer
+- $\\int 3x^2 dx = x^3$ (using power rule: divide coefficient by new power)
+- $\\int 2x dx = x^2$ (using power rule)
+- Add constant of integration: $x^3 + x^2 + c$
+
+Step 2: Create 3 DIFFERENT wrong options based on common mistakes:
+- Option A (Correct): $x^3 + x^2 + c$ 
+- Option B (Forgot +c): $x^3 + x^2$ ← Missing constant of integration
+- Option C (Wrong coefficient): $3x^3 + 2x^2 + c$ ← Forgot to divide by new power
+- Option D (Sign error): $x^3 - x^2 + c$ ← Wrong sign on second term
+
+Step 3: VERIFY all 4 options are different:
+✓ A ≠ B (A has +c, B doesn't)
+✓ A ≠ C (different coefficients)
+✓ A ≠ D (different sign)
+✓ B ≠ C ≠ D (all different)
+
+NEVER generate options where two or more have the SAME mathematical expression!
 
 For open-ended questions:
 - These will allow file uploads (PDF, JPG, PNG) for students to show their working
@@ -455,7 +551,10 @@ IMPORTANT GUIDELINES:
 - ALWAYS use the evaluate_math_expression tool to verify numerical answers
 
 Question Types (generate ONLY the types specified in user request):
-1. Multiple Choice: Provide exactly 4 options (A, B, C, D) with plausible distractors
+1. Multiple Choice: Provide exactly 4 UNIQUE options (A, B, C, D) with plausible distractors
+   - CRITICAL: Each option MUST be different - NO duplicate answers
+   - Common distractors: wrong signs, missing +c, incorrect coefficients, power rule errors
+   - Verify all 4 options are mathematically distinct before submitting
 2. Open-ended: Questions that require detailed working
 
 IMPORTANT: Only generate question types that are explicitly requested by the user.
@@ -494,8 +593,49 @@ Detailed solution steps, explanations, and personalization notes will be provide
                 "messages": [{"role": "user", "content": user_prompt}]
             })
             
+            # Debug: print result keys
+            print(f"Agent result keys: {result.keys()}")
+            print(f"Agent result: {result}")
+            
             # Extract structured response from agent output
-            quiz_generation_output: QuizGenerationOutput = result["structured_response"]
+            if "structured_response" in result:
+                quiz_generation_output: QuizGenerationOutput = result["structured_response"]
+            elif "messages" in result:
+                # Check if structured response is in the last message
+                messages = result["messages"]
+                print(f"Number of messages: {len(messages)}")
+                for i, msg in enumerate(messages):
+                    print(f"Message {i}: {type(msg)} - {getattr(msg, 'type', 'no type')} - {getattr(msg, 'content', 'no content')[:200]}...")
+                    if hasattr(msg, 'tool_calls') and msg.tool_calls:
+                        print(f"  Tool calls: {msg.tool_calls}")
+                        for tool_call in msg.tool_calls:
+                            if hasattr(tool_call, 'args'):
+                                print(f"    Args: {tool_call.args}")
+                
+                # Try to find structured response in tool calls
+                last_message = messages[-1] if messages else None
+                if last_message and hasattr(last_message, 'tool_calls') and last_message.tool_calls:
+                    for tool_call in last_message.tool_calls:
+                        if hasattr(tool_call, 'args') and tool_call.args:
+                            try:
+                                # The structured response might be in the tool call args
+                                quiz_generation_output = QuizGenerationOutput(**tool_call.args)
+                                print("Found structured response in tool call args")
+                                break
+                            except Exception as e:
+                                print(f"Failed to parse tool call args as QuizGenerationOutput: {e}")
+                                continue
+                    else:
+                        raise Exception(f"No structured response found in tool calls. Messages: {len(messages)}")
+                else:
+                    raise Exception(f"No tool calls found in last message. Last message type: {type(last_message)}")
+            else:
+                # Try alternative keys or handle the case where structured response is missing
+                print(f"structured_response not found in result. Available keys: {list(result.keys())}")
+                raise Exception(f"No structured response received from agent. Result keys: {list(result.keys())}")
+            
+            # Validate and fix duplicate options in multiple choice questions
+            validated_questions = self._validate_and_fix_duplicate_options(quiz_generation_output.questions)
             
             # Convert QuizGenerationOutput to QuizOutput for storage
             # Add empty fields that will be populated during marking
@@ -514,7 +654,7 @@ Detailed solution steps, explanations, and personalization notes will be provide
                     latex_expressions=[],
                     common_mistakes=[]
                 )
-                for q in quiz_generation_output.questions
+                for q in validated_questions
             ]
             
             quiz_data = QuizOutput(
@@ -643,8 +783,27 @@ Return as JSON:
             
             # Evaluate based on question type
             if question.question_type == QuestionType.MULTIPLE_CHOICE:
-                # Simple exact match for multiple choice
+                # Check for exact match first
                 is_correct = user_answer.upper() == question.correct_answer.upper()
+                
+                # If not exact match, check if user selected an option with identical text to the correct answer
+                # This handles cases where options A and B might have the same text
+                # if not is_correct and question.options:
+                #     # Find the correct option text
+                #     correct_option = next(
+                #         (opt for opt in question.options if opt.option_id.upper() == question.correct_answer.upper()),
+                #         None
+                #     )
+                #     # Find the user's option text
+                #     user_option = next(
+                #         (opt for opt in question.options if opt.option_id.upper() == user_answer.upper()),
+                #         None
+                #     )
+                    
+                #     # If both options exist and have identical text, mark as correct
+                #     if correct_option and user_option and correct_option.option_text.strip() == user_option.option_text.strip():
+                #         is_correct = True
+                
                 marks_earned = marks_possible if is_correct else 0
                 
                 if is_correct:

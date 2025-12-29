@@ -4,7 +4,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Github, Mail, BookOpen, Sparkles } from "lucide-react";
+import { Loader2, Mail, BookOpen, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthRedirect } from "@/hooks/useAuth";
 
@@ -15,7 +15,7 @@ export default function SignInPage() {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  
+
   // Redirect if already signed in
   useAuthRedirect();
 
@@ -33,7 +33,7 @@ export default function SignInPage() {
 
       if (result.status === "complete") {
         await setActive({ session: result.createdSessionId });
-        
+
         // Get redirect URL from location state or default to dashboard
         const from = (location.state as any)?.from?.pathname || "/dashboard";
         navigate(from, { replace: true });
@@ -160,22 +160,14 @@ export default function SignInPage() {
             </div>
 
             {/* Social Sign In */}
-            <div className="grid grid-cols-2 gap-2 sm:gap-4">
+            <div className="flex justify-center">
               <Button
                 type="button"
                 onClick={() => handleSocialSignIn("oauth_google")}
-                className="touch-target bg-pink-400 hover:bg-pink-500 text-black font-bold border-2 sm:border-4 border-black neo-shadow hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] sm:hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[-1px] hover:translate-y-[-1px] sm:hover:translate-x-[-2px] sm:hover:translate-y-[-2px] transition-all text-xs sm:text-base"
+                className="w-full touch-target bg-pink-400 hover:bg-pink-500 text-black font-bold border-2 sm:border-4 border-black neo-shadow hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] sm:hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[-1px] hover:translate-y-[-1px] sm:hover:translate-x-[-2px] sm:hover:translate-y-[-2px] transition-all text-xs sm:text-base"
               >
                 <Mail className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
-                Google
-              </Button>
-              <Button
-                type="button"
-                onClick={() => handleSocialSignIn("oauth_github")}
-                className="touch-target bg-cyan-400 hover:bg-cyan-500 text-black font-bold border-2 sm:border-4 border-black neo-shadow hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] sm:hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[-1px] hover:translate-y-[-1px] sm:hover:translate-x-[-2px] sm:hover:translate-y-[-2px] transition-all text-xs sm:text-base"
-              >
-                <Github className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
-                GitHub
+                Continue with Google
               </Button>
             </div>
           </form>

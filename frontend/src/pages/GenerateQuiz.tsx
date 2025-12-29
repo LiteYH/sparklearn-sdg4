@@ -13,7 +13,7 @@ export default function GenerateQuiz() {
   const navigate = useNavigate();
   const { user } = useUser();
   const { generateQuiz, isLoading, error } = useQuizGeneration();
-  
+
   const [numQuestions, setNumQuestions] = useState(10);
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard" | "auto">("auto");
   const [includeOpenEnded, setIncludeOpenEnded] = useState(true);
@@ -21,11 +21,11 @@ export default function GenerateQuiz() {
 
   const questionOptions = [5, 10, 15, 20, 25, 30];
   const [loadingMessage, setLoadingMessage] = useState("Analyzing your learning history...");
-  
+
   // Cycle through loading messages
   useEffect(() => {
     if (!isLoading) return;
-    
+
     const messages = [
       "Analyzing your learning history...",
       "Identifying your weak areas...",
@@ -33,13 +33,13 @@ export default function GenerateQuiz() {
       "Generating personalized quiz...",
       "Almost ready!"
     ];
-    
+
     let messageIndex = 0;
     const interval = setInterval(() => {
       messageIndex = (messageIndex + 1) % messages.length;
       setLoadingMessage(messages[messageIndex]);
     }, 2000);
-    
+
     return () => clearInterval(interval);
   }, [isLoading]);
 
@@ -66,7 +66,7 @@ export default function GenerateQuiz() {
     };
 
     const result = await generateQuiz(request);
-    
+
     if (result) {
       // Navigate to quiz taking page with quiz ID
       navigate(`/quiz/generated/${result.quiz_id}`, {
@@ -79,7 +79,7 @@ export default function GenerateQuiz() {
     <div className="min-h-screen bg-gradient-to-br from-yellow-100 via-pink-100 to-purple-100">
       {/* Loading Overlay - Neo Brutalism */}
       {isLoading && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-yellow-200/90 via-pink-200/90 to-purple-200/90 backdrop-blur-md p-4">
           <Card className="bg-gradient-to-br from-purple-400 via-pink-400 to-orange-400 border-4 sm:border-8 border-black neo-shadow-lg p-6 sm:p-8 md:p-12 max-w-md w-full">
             <div className="text-center space-y-4 sm:space-y-6">
               <div className="flex justify-center gap-2 sm:gap-3">
@@ -110,14 +110,14 @@ export default function GenerateQuiz() {
           </Card>
         </div>
       )}
-      
+
       {/* Header - Neo Brutalism */}
       <header className="border-b-2 sm:border-b-4 border-black bg-white sticky top-0 z-20 neo-shadow-lg">
         <div className="container mx-auto px-4 py-3 sm:py-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0">
-              <Button 
-                size="icon" 
+              <Button
+                size="icon"
                 onClick={() => navigate("/dashboard")}
                 className="w-9 h-9 sm:w-10 sm:h-10 flex-shrink-0 bg-cyan-400 hover:bg-cyan-300 text-black border-2 sm:border-4 border-black neo-shadow hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
               >
@@ -133,7 +133,7 @@ export default function GenerateQuiz() {
                 </div>
               </div>
             </div>
-            <UserButton 
+            <UserButton
               appearance={{
                 elements: {
                   avatarBox: "w-8 h-8 sm:w-10 sm:h-10 border-2 sm:border-4 border-black neo-shadow"
@@ -147,7 +147,7 @@ export default function GenerateQuiz() {
       {/* Main Content - Responsive Layout */}
       <div className="px-4 py-4 sm:py-6">
         <div className="flex flex-col lg:grid lg:grid-cols-12 gap-4 sm:gap-6">
-          
+
           {/* Left Column - Info & Settings */}
           <div className="lg:col-span-7 flex flex-col gap-4 sm:gap-6">
             {/* Info Banner */}
@@ -159,7 +159,7 @@ export default function GenerateQuiz() {
                 <div className="text-black">
                   <h3 className="font-black text-base sm:text-lg mb-2 uppercase">Personalized For You!</h3>
                   <p className="font-bold text-xs sm:text-sm">
-                    AI generates questions based on your learning history, focusing on weak areas 
+                    AI generates questions based on your learning history, focusing on weak areas
                     while maintaining appropriate difficulty. Tailored for Malaysian SPM curriculum!
                   </p>
                 </div>
@@ -185,8 +185,8 @@ export default function GenerateQuiz() {
                       hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]
                       hover:translate-x-[2px] hover:translate-y-[2px]
                       transition-all
-                      ${numQuestions === num 
-                        ? 'bg-yellow-400 hover:bg-yellow-300' 
+                      ${numQuestions === num
+                        ? 'bg-yellow-400 hover:bg-yellow-300'
                         : 'bg-white hover:bg-gray-100'
                       }
                     `}
@@ -222,8 +222,8 @@ export default function GenerateQuiz() {
                         hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]
                         hover:translate-x-[2px] hover:translate-y-[2px]
                         transition-all
-                        ${difficulty === value 
-                          ? `bg-${color}-400` 
+                        ${difficulty === value
+                          ? `bg-${color}-400`
                           : 'bg-white hover:bg-gray-50'
                         }
                       `}
@@ -258,8 +258,8 @@ export default function GenerateQuiz() {
                       hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]
                       hover:translate-x-[2px] hover:translate-y-[2px]
                       transition-all
-                      ${questionTypes.includes(type.id) 
-                        ? 'bg-cyan-400' 
+                      ${questionTypes.includes(type.id)
+                        ? 'bg-cyan-400'
                         : 'bg-white hover:bg-gray-50'
                       }
                     `}
@@ -295,7 +295,7 @@ export default function GenerateQuiz() {
                 <Trophy className="text-black w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8" />
                 <h2 className="text-lg sm:text-xl md:text-2xl font-black uppercase">Your Quiz</h2>
               </div>
-              
+
               <div className="space-y-3 sm:space-y-4">
                 {/* Questions Count */}
                 <div className="bg-white neo-border p-3 sm:p-4 neo-shadow">
@@ -306,12 +306,11 @@ export default function GenerateQuiz() {
                 </div>
 
                 {/* Difficulty */}
-                <div className={`${
-                  difficulty === 'auto' ? 'bg-purple-400' :
-                  difficulty === 'easy' ? 'bg-green-400' :
-                  difficulty === 'medium' ? 'bg-yellow-400' :
-                  'bg-red-400'
-                } neo-border p-3 sm:p-4 neo-shadow`}>
+                <div className={`${difficulty === 'auto' ? 'bg-purple-400' :
+                    difficulty === 'easy' ? 'bg-green-400' :
+                      difficulty === 'medium' ? 'bg-yellow-400' :
+                        'bg-red-400'
+                  } neo-border p-3 sm:p-4 neo-shadow`}>
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-black uppercase text-xs sm:text-sm">Difficulty</span>
                     <span className="text-xl sm:text-2xl font-black uppercase">

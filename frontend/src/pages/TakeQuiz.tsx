@@ -7,9 +7,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { UserButton } from "@clerk/clerk-react";
-import { 
-  ArrowLeft, ArrowRight, Check, Upload, X, FileText, 
-  Image as ImageIcon, AlertCircle, Clock, Target, Loader2, Brain, Sparkles 
+import {
+  ArrowLeft, ArrowRight, Check, Upload, X, FileText,
+  Image as ImageIcon, AlertCircle, Clock, Target, Loader2, Brain, Sparkles
 } from "lucide-react";
 import MathText from "@/components/MathText";
 import { useUser } from "@clerk/clerk-react";
@@ -30,7 +30,7 @@ export default function TakeQuiz() {
   const [uploadedFiles, setUploadedFiles] = useState<Record<number, File>>({});
   const [startTime] = useState(Date.now());
   const [showWarning, setShowWarning] = useState(false);
-  
+
   const fileInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
 
   useEffect(() => {
@@ -60,14 +60,14 @@ export default function TakeQuiz() {
     const files = event.target.files;
     if (files && files[0]) {
       const file = files[0];
-      
+
       // Validate file type
       const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
       if (!allowedTypes.includes(file.type)) {
         alert('Please upload only PDF, JPG, or PNG files');
         return;
       }
-      
+
       // Validate file size (10MB)
       if (file.size > 10 * 1024 * 1024) {
         alert('File size must be less than 10MB');
@@ -100,7 +100,7 @@ export default function TakeQuiz() {
       return;
     }
     setShowWarning(false);
-    
+
     if (currentQuestionIndex < quizData.total_questions - 1) {
       setCurrentQuestionIndex(prev => prev + 1);
     }
@@ -166,7 +166,7 @@ export default function TakeQuiz() {
     if (result) {
       // Navigate to results page
       navigate(`/quiz/result/${quizId}`, {
-        state: { 
+        state: {
           quizResult: result,
           quizData: quizData,
           timeTaken: timeTakenMinutes
@@ -205,7 +205,7 @@ export default function TakeQuiz() {
     <div className="min-h-screen bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100">
       {/* Loading Overlay - Neo Brutalism */}
       {isLoading && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-blue-200/90 via-purple-200/90 to-pink-200/90 backdrop-blur-md p-4">
           <Card className="bg-gradient-to-br from-yellow-400 via-orange-400 to-pink-400 border-4 sm:border-8 border-black neo-shadow-lg p-6 sm:p-8 md:p-12 max-w-md animate-pulse w-full">
             <div className="text-center space-y-4 sm:space-y-6">
               <div className="flex justify-center gap-2 sm:gap-3">
@@ -236,14 +236,14 @@ export default function TakeQuiz() {
           </Card>
         </div>
       )}
-      
+
       {/* Header */}
       <header className="border-b-2 sm:border-b-4 border-black bg-white sticky top-0 z-20 neo-shadow-lg">
         <div className="container mx-auto px-4 py-3 sm:py-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0">
-              <Button 
-                size="icon" 
+              <Button
+                size="icon"
                 onClick={() => {
                   const confirm = window.confirm("Are you sure you want to leave? Your progress will be lost.");
                   if (confirm) navigate("/dashboard");
@@ -266,7 +266,7 @@ export default function TakeQuiz() {
                 </div>
               </div>
             </div>
-            <UserButton 
+            <UserButton
               appearance={{
                 elements: {
                   avatarBox: "w-8 h-8 sm:w-10 sm:h-10 border-2 sm:border-4 border-black neo-shadow"
@@ -275,8 +275,8 @@ export default function TakeQuiz() {
             />
           </div>
           <div className="mt-3 sm:mt-4">
-            <Progress 
-              value={progress} 
+            <Progress
+              value={progress}
               className="h-2 sm:h-3 neo-border neo-shadow"
             />
           </div>
@@ -320,8 +320,8 @@ export default function TakeQuiz() {
             {/* Answer Section */}
             <div className="space-y-3 sm:space-y-4">
               {currentQuestion.question_type === 'multiple_choice' && currentQuestion.options && (
-                <RadioGroup 
-                  value={answers[currentQuestion.question_id] || ""} 
+                <RadioGroup
+                  value={answers[currentQuestion.question_id] || ""}
                   onValueChange={handleAnswerChange}
                 >
                   <div className="space-y-2 sm:space-y-3">
@@ -336,13 +336,13 @@ export default function TakeQuiz() {
                           hover:translate-x-[3px] hover:translate-y-[3px]
                           transition-all
                           ${answers[currentQuestion.question_id] === option.option_id
-                            ? 'bg-green-400' 
+                            ? 'bg-green-400'
                             : 'bg-white hover:bg-gray-50'
                           }
                         `}
                       >
-                        <RadioGroupItem 
-                          value={option.option_id} 
+                        <RadioGroupItem
+                          value={option.option_id}
                           id={`option-${option.option_id}`}
                           className="mt-1 border-2 border-black"
                         />
@@ -359,8 +359,8 @@ export default function TakeQuiz() {
               )}
 
               {currentQuestion.question_type === 'true_false' && (
-                <RadioGroup 
-                  value={answers[currentQuestion.question_id] || ""} 
+                <RadioGroup
+                  value={answers[currentQuestion.question_id] || ""}
                   onValueChange={handleAnswerChange}
                 >
                   <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 sm:gap-4">
@@ -380,8 +380,8 @@ export default function TakeQuiz() {
                           }
                         `}
                       >
-                        <RadioGroupItem 
-                          value={option} 
+                        <RadioGroupItem
+                          value={option}
                           id={`tf-${option}`}
                           className="border-2 border-black"
                         />
@@ -407,7 +407,7 @@ export default function TakeQuiz() {
                       <Upload className="w-4 h-4" />
                       Upload your working (Optional)
                     </div>
-                    
+
                     <input
                       ref={(el) => fileInputRefs.current[currentQuestion.question_id] = el}
                       type="file"
@@ -514,8 +514,8 @@ export default function TakeQuiz() {
                     hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]
                     hover:translate-x-[2px] hover:translate-y-[2px]
                     transition-all
-                    ${idx === currentQuestionIndex 
-                      ? 'bg-purple-400' 
+                    ${idx === currentQuestionIndex
+                      ? 'bg-purple-400'
                       : answers[q.question_id]
                         ? 'bg-green-400'
                         : 'bg-white'

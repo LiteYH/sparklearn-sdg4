@@ -1,28 +1,29 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { UserButton } from "@clerk/clerk-react";
-import { 
-  Trophy, Star, TrendingUp, TrendingDown, CheckCircle2, 
-  XCircle, Award, Zap, Home, RotateCcw, ChevronDown, ChevronUp
+import {
+  Trophy, CheckCircle2, XCircle, Home, RotateCcw, Brain,
+  TrendingUp, TrendingDown, ChevronDown, ChevronUp, Sparkles
 } from "lucide-react";
 import MathText from "@/components/MathText";
-import { QuizResult as QuizResultType, QuizOutput, QuestionResult } from "@/hooks/useQuizGeneration";
+import { QuizResult as QuizResultType, QuizOutput } from "@/hooks/useQuizGeneration";
 import confetti from 'canvas-confetti';
 
 export default function QuizResult() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { quizId } = useParams<{ quizId: string }>();
-  
+
   const [quizResult, setQuizResult] = useState<QuizResultType | null>(
     location.state?.quizResult || null
   );
   const [quizData, setQuizData] = useState<QuizOutput | null>(
     location.state?.quizData || null
   );
-  const [selectedQuestion, setSelectedQuestion] = useState<number | null>(null);
+  const [expandedQuestions, setExpandedQuestions] = useState<Set<number>>(new Set());
+  const [showStrengths, setShowStrengths] = useState(true);
+  const [showImprovements, setShowImprovements] = useState(true);
 
   useEffect(() => {
     if (!quizResult || !quizData) {
@@ -44,9 +45,29 @@ export default function QuizResult() {
     return null;
   }
 
+  const toggleQuestion = (questionId: number) => {
+    const newExpanded = new Set(expandedQuestions);
+    if (newExpanded.has(questionId)) {
+      newExpanded.delete(questionId);
+    } else {
+      newExpanded.add(questionId);
+    }
+    setExpandedQuestions(newExpanded);
+  };
+
+  const expandAll = () => {
+    const allIds = quizResult.question_results.map(r => r.question_id);
+    setExpandedQuestions(new Set(allIds));
+  };
+
+  const collapseAll = () => {
+    setExpandedQuestions(new Set());
+  };
+
   const getScoreColor = (percentage: number) => {
     if (percentage >= 80) return 'bg-green-400';
     if (percentage >= 60) return 'bg-yellow-400';
+    if (percentage >= 40) return 'bg-orange-400';
     return 'bg-red-400';
   };
 
@@ -55,7 +76,8 @@ export default function QuizResult() {
     if (percentage >= 80) return '⭐';
     if (percentage >= 70) return '😊';
     if (percentage >= 60) return '👍';
-    return '💪';
+    if (percentage >= 40) return '💪';
+    return '📚';
   };
 
   const getScoreMessage = (percentage: number) => {
@@ -64,36 +86,30 @@ export default function QuizResult() {
     if (percentage >= 70) return 'GREAT JOB!';
     if (percentage >= 60) return 'GOOD EFFORT!';
     if (percentage >= 40) return 'KEEP PRACTICING!';
-    return 'DON\'T GIVE UP!';
+    return "DON'T GIVE UP!";
   };
 
-  const selectedQuestionData = selectedQuestion !== null 
-    ? {
-        result: quizResult.question_results.find(r => r.question_id === selectedQuestion),
-        question: quizData.questions.find(q => q.question_id === selectedQuestion)
-      }
-    : null;
+  const progressPercentage = (quizResult.correct_answers / quizResult.total_questions) * 100;
 
   return (
-    <div className="h-screen bg-gradient-to-br from-purple-100 via-pink-100 to-orange-100 flex flex-col overflow-hidden">
+    <div className="min-h-screen bg-yellow-50 pb-8">
       {/* Header */}
-      <header className="border-b-2 sm:border-b-4 border-black bg-white neo-shadow shrink-0">
-        <div className="px-3 sm:px-6 py-3 sm:py-4">
+      <header className="border-b-4 border-black bg-white sticky top-0 z-20 shadow-[0_4px_0_0_rgba(0,0,0,1)]">
+        <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-              <div className="w-8 h-8 sm:w-12 sm:h-12 bg-gradient-to-br from-yellow-400 to-orange-400 border-2 sm:border-4 border-black flex items-center justify-center transform -rotate-3 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] sm:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                <Trophy size={16} className="text-black sm:hidden" />
-                <Trophy size={24} className="text-black hidden sm:block" />
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-yellow-400 to-orange-400 border-4 border-black flex items-center justify-center transform -rotate-3 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] shrink-0">
+                <Trophy size={20} className="text-black" />
               </div>
               <div className="min-w-0 flex-1">
                 <h1 className="text-lg sm:text-2xl font-black text-black uppercase truncate">Quiz Results</h1>
                 <p className="text-xs sm:text-sm font-bold text-gray-600 truncate">{quizData.quiz_title}</p>
               </div>
             </div>
-            <UserButton 
+            <UserButton
               appearance={{
                 elements: {
-                  avatarBox: "w-8 h-8 sm:w-10 sm:h-10 border-2 sm:border-4 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] sm:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+                  avatarBox: "w-10 h-10 border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
                 }
               }}
             />
@@ -101,246 +117,330 @@ export default function QuizResult() {
         </div>
       </header>
 
-      {/* Main Content - Full Width Grid */}
-      <div className="flex-1 overflow-hidden px-3 sm:px-6 py-3 sm:py-6">
-        <div className="h-full flex flex-col lg:grid lg:grid-cols-12 gap-3 sm:gap-4">
-          
-          {/* Left Column - Score & Stats */}
-          <div className="lg:col-span-3 flex flex-col gap-3 sm:gap-4 overflow-y-auto">
-            {/* Main Score Card */}
-            <Card className={`${getScoreColor(quizResult.percentage_score)} border-2 sm:border-4 border-black neo-shadow-lg p-4 sm:p-6 shrink-0`}>
-              <div className="text-center space-y-2 sm:space-y-3">
-                <div className="text-4xl sm:text-6xl">{getScoreEmoji(quizResult.percentage_score)}</div>
-                <h2 className="text-lg sm:text-2xl font-black text-black uppercase leading-tight">
-                  {getScoreMessage(quizResult.percentage_score)}
-                </h2>
-                <div className="bg-white border-2 sm:border-4 border-black p-3 sm:p-4 neo-shadow">
-                  <div className="text-3xl sm:text-5xl font-black text-black">{quizResult.percentage_score.toFixed(0)}%</div>
-                  <div className="text-xs sm:text-sm font-bold mt-1">YOUR SCORE</div>
+      <main className="container mx-auto px-4 py-6 space-y-6 max-w-4xl">
+        {/* Hero Score Section */}
+        <Card className={`${getScoreColor(quizResult.percentage_score)} border-4 border-black neo-shadow-lg p-6 sm:p-8 transform -rotate-1`}>
+          <div className="flex flex-col sm:flex-row items-center gap-6">
+            {/* Score Circle */}
+            <div className="bg-white border-4 border-black p-6 sm:p-8 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transform rotate-2 shrink-0">
+              <div className="text-5xl sm:text-7xl font-black text-black text-center">
+                {quizResult.percentage_score.toFixed(0)}%
+              </div>
+              <div className="text-sm font-black text-center mt-2 uppercase tracking-wider">Your Score</div>
+            </div>
+
+            {/* Message & Stats */}
+            <div className="text-center sm:text-left flex-1">
+              <div className="text-5xl sm:text-6xl mb-2">{getScoreEmoji(quizResult.percentage_score)}</div>
+              <h2 className="text-2xl sm:text-4xl font-black text-black uppercase mb-3">
+                {getScoreMessage(quizResult.percentage_score)}
+              </h2>
+              <div className="space-y-2">
+                <p className="text-sm sm:text-base font-black text-black/80">
+                  {quizResult.correct_answers}/{quizResult.total_questions} questions correct
+                </p>
+                <p className="text-sm font-bold text-black/70">
+                  {quizResult.total_marks_earned}/{quizResult.total_marks_possible} marks earned
+                </p>
+              </div>
+
+              {/* Progress Bar */}
+              <div className="mt-4 bg-white border-4 border-black p-2">
+                <div className="h-4 bg-gray-200 border-2 border-black">
+                  <div
+                    className="h-full bg-black transition-all duration-1000 ease-out"
+                    style={{ width: `${progressPercentage}%` }}
+                  />
                 </div>
               </div>
-            </Card>
+            </div>
+          </div>
+        </Card>
 
-            {/* Stats */}
-            <Card className="bg-white border-2 sm:border-4 border-black neo-shadow-lg p-3 sm:p-4 shrink-0">
-              <h3 className="font-black uppercase mb-2 sm:mb-3 text-sm sm:text-lg">Stats</h3>
-              <div className="space-y-2 sm:space-y-3">
-                <div className="flex items-center justify-between bg-green-400 border-2 sm:border-4 border-black p-2 sm:p-3">
-                  <span className="font-black flex items-center gap-1 sm:gap-2 text-xs sm:text-base">
-                    <CheckCircle2 size={14} className="sm:hidden" />
-                    <CheckCircle2 size={18} className="hidden sm:block" />
-                    CORRECT
-                  </span>
-                  <span className="text-xl sm:text-2xl font-black">{quizResult.correct_answers}</span>
-                </div>
-                <div className="flex items-center justify-between bg-red-400 border-2 sm:border-4 border-black p-2 sm:p-3">
-                  <span className="font-black flex items-center gap-1 sm:gap-2 text-xs sm:text-base">
-                    <XCircle size={14} className="sm:hidden" />
-                    <XCircle size={18} className="hidden sm:block" />
-                    INCORRECT
-                  </span>
-                  <span className="text-xl sm:text-2xl font-black">{quizResult.total_questions - quizResult.correct_answers}</span>
-                </div>
-                <div className="flex items-center justify-between bg-blue-400 border-2 sm:border-4 border-black p-2 sm:p-3">
-                  <span className="font-black text-xs sm:text-base">MARKS</span>
-                  <span className="text-xl sm:text-2xl font-black">{quizResult.total_marks_earned}/{quizResult.total_marks_possible}</span>
-                </div>
+        {/* Quick Stats Grid */}
+        <div className="grid grid-cols-2 gap-4">
+          <Card className="bg-green-400 border-4 border-black neo-shadow p-4 transform rotate-1">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 size={24} className="text-black" />
+                <span className="font-black uppercase text-sm sm:text-base">Correct</span>
               </div>
-            </Card>
+              <span className="text-3xl sm:text-4xl font-black">{quizResult.correct_answers}</span>
+            </div>
+          </Card>
 
-            {/* Actions */}
-            <div className="space-y-2 sm:space-y-3 shrink-0">
-              <Button
-                onClick={() => navigate("/dashboard")}
-                className="w-full touch-target bg-cyan-400 hover:bg-cyan-300 text-black border-2 sm:border-4 border-black neo-shadow hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] sm:hover:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] sm:hover:translate-x-[3px] sm:hover:translate-y-[3px] transition-all font-black uppercase text-sm sm:text-base"
+          <Card className="bg-red-400 border-4 border-black neo-shadow p-4 transform -rotate-1">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <XCircle size={24} className="text-black" />
+                <span className="font-black uppercase text-sm sm:text-base">Wrong</span>
+              </div>
+              <span className="text-3xl sm:text-4xl font-black">{quizResult.total_questions - quizResult.correct_answers}</span>
+            </div>
+          </Card>
+        </div>
+
+        {/* AI Feedback */}
+        <Card className="bg-gradient-to-r from-blue-400 to-purple-400 border-4 border-black neo-shadow-lg p-5 sm:p-6">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 bg-yellow-300 border-4 border-black flex items-center justify-center rounded-full shrink-0 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+              <Brain className="text-black" size={24} />
+            </div>
+            <div className="text-black flex-1">
+              <h3 className="font-black uppercase mb-2 text-lg flex items-center gap-2">
+                <Sparkles size={18} /> AI Feedback
+              </h3>
+              <p className="font-bold text-sm sm:text-base leading-relaxed">{quizResult.overall_feedback}</p>
+            </div>
+          </div>
+        </Card>
+
+        {/* Strengths & Areas to Improve - Collapsible */}
+        {(quizResult.areas_of_strength.length > 0 || quizResult.areas_to_improve.length > 0) && (
+          <div className="space-y-4">
+            {/* Strengths */}
+            {quizResult.areas_of_strength.length > 0 && (
+              <Card className="bg-green-400 border-4 border-black neo-shadow overflow-hidden">
+                <button
+                  onClick={() => setShowStrengths(!showStrengths)}
+                  className="w-full p-4 flex items-center justify-between touch-target"
+                >
+                  <div className="flex items-center gap-2">
+                    <TrendingUp size={24} className="text-black" />
+                    <h3 className="font-black uppercase text-base sm:text-lg">Strengths ({quizResult.areas_of_strength.length})</h3>
+                  </div>
+                  {showStrengths ? <ChevronUp size={24} /> : <ChevronDown size={24} />}
+                </button>
+                {showStrengths && (
+                  <div className="px-4 pb-4 border-t-4 border-black bg-green-300">
+                    <ul className="space-y-2 pt-3">
+                      {quizResult.areas_of_strength.map((area, idx) => (
+                        <li key={idx} className="flex items-start gap-2 font-bold text-black text-sm sm:text-base">
+                          <CheckCircle2 className="shrink-0 mt-0.5" size={18} />
+                          <span>{area}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </Card>
+            )}
+
+            {/* Areas to Improve */}
+            {quizResult.areas_to_improve.length > 0 && (
+              <Card className="bg-orange-400 border-4 border-black neo-shadow overflow-hidden">
+                <button
+                  onClick={() => setShowImprovements(!showImprovements)}
+                  className="w-full p-4 flex items-center justify-between touch-target"
+                >
+                  <div className="flex items-center gap-2">
+                    <TrendingDown size={24} className="text-black" />
+                    <h3 className="font-black uppercase text-base sm:text-lg">Areas to Improve ({quizResult.areas_to_improve.length})</h3>
+                  </div>
+                  {showImprovements ? <ChevronUp size={24} /> : <ChevronDown size={24} />}
+                </button>
+                {showImprovements && (
+                  <div className="px-4 pb-4 border-t-4 border-black bg-orange-300">
+                    <ul className="space-y-2 pt-3">
+                      {quizResult.areas_to_improve.map((area, idx) => (
+                        <li key={idx} className="flex items-start gap-2 font-bold text-black text-sm sm:text-base">
+                          <XCircle className="shrink-0 mt-0.5" size={18} />
+                          <span>{area}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </Card>
+            )}
+          </div>
+        )}
+
+        {/* Question Review Section */}
+        <Card className="bg-white border-4 border-black neo-shadow-lg overflow-hidden">
+          {/* Section Header */}
+          <div className="p-4 border-b-4 border-black bg-yellow-300 flex items-center justify-between flex-wrap gap-2">
+            <h3 className="font-black uppercase text-lg sm:text-xl">Question Review</h3>
+            <div className="flex gap-2">
+              <button
+                onClick={expandAll}
+                className="px-3 py-1.5 bg-white border-2 border-black font-bold text-xs uppercase hover:bg-gray-100 transition-colors touch-target"
               >
-                <Home className="mr-1 sm:mr-2" size={16} />
-                <span className="sm:inline">Dashboard</span>
-              </Button>
-              <Button
-                onClick={() => navigate("/generate-quiz")}
-                className="w-full touch-target bg-yellow-400 hover:bg-yellow-300 text-black border-2 sm:border-4 border-black neo-shadow hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] sm:hover:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] sm:hover:translate-x-[3px] sm:hover:translate-y-[3px] transition-all font-black uppercase text-sm sm:text-base"
+                Expand All
+              </button>
+              <button
+                onClick={collapseAll}
+                className="px-3 py-1.5 bg-white border-2 border-black font-bold text-xs uppercase hover:bg-gray-100 transition-colors touch-target"
               >
-                <RotateCcw className="mr-1 sm:mr-2" size={16} />
-                <span className="sm:inline">New Quiz</span>
-              </Button>
+                Collapse All
+              </button>
             </div>
           </div>
 
-          {/* Middle Column - Questions List */}
-          <div className="lg:col-span-4 flex flex-col gap-3 sm:gap-4 overflow-hidden">
-            <Card className="bg-white border-2 sm:border-4 border-black neo-shadow-lg p-3 sm:p-4 shrink-0">
-              <h3 className="text-base sm:text-xl font-black uppercase">Questions</h3>
-              <p className="text-xs sm:text-sm font-bold text-gray-600">Click to view details</p>
-            </Card>
-            
-            <div className="flex-1 overflow-y-auto space-y-2 sm:space-y-3 pr-1 sm:pr-2">
-              {quizResult.question_results.map((result) => {
-                const question = quizData.questions.find(q => q.question_id === result.question_id);
-                if (!question) return null;
+          {/* Questions Accordion */}
+          <div className="divide-y-4 divide-black">
+            {quizResult.question_results.map((result) => {
+              const question = quizData.questions.find(q => q.question_id === result.question_id);
+              if (!question) return null;
+              const isExpanded = expandedQuestions.has(result.question_id);
 
-                return (
+              return (
+                <div key={result.question_id} className="transition-all">
+                  {/* Accordion Header */}
                   <button
-                    key={result.question_id}
-                    onClick={() => setSelectedQuestion(result.question_id)}
-                    className={`w-full text-left touch-target border-2 sm:border-4 border-black neo-shadow hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] sm:hover:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] sm:hover:translate-x-[3px] sm:hover:translate-y-[3px] transition-all p-3 sm:p-4 ${
-                      result.is_correct ? 'bg-green-400' : 'bg-red-400'
-                    } ${selectedQuestion === result.question_id ? 'ring-2 sm:ring-4 ring-black ring-offset-2 sm:ring-offset-4' : ''}`}
+                    onClick={() => toggleQuestion(result.question_id)}
+                    className={`w-full p-4 flex items-center gap-3 touch-target transition-colors ${result.is_correct ? 'bg-green-100 hover:bg-green-200' : 'bg-red-100 hover:bg-red-200'
+                      }`}
                   >
-                    <div className="flex items-center gap-2 sm:gap-3">
-                      <div className="w-8 h-8 sm:w-12 sm:h-12 border-2 sm:border-4 border-black bg-white flex items-center justify-center font-black text-base sm:text-xl shrink-0">
-                        {result.question_id}
+                    {/* Question Number Badge */}
+                    <div className={`w-10 h-10 sm:w-12 sm:h-12 border-4 border-black flex items-center justify-center font-black text-lg sm:text-xl shrink-0 ${result.is_correct ? 'bg-green-400' : 'bg-red-400'
+                      }`}>
+                      {result.question_id}
+                    </div>
+
+                    {/* Question Preview */}
+                    <div className="flex-1 text-left min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        {result.is_correct ? (
+                          <CheckCircle2 size={18} className="text-green-600 shrink-0" />
+                        ) : (
+                          <XCircle size={18} className="text-red-600 shrink-0" />
+                        )}
+                        <span className="font-black text-xs sm:text-sm uppercase">
+                          {result.is_correct ? 'Correct' : 'Incorrect'}
+                        </span>
+                        <span className="text-xs font-bold text-gray-600">
+                          {result.marks_earned}/{result.marks_possible} marks
+                        </span>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="font-black text-xs sm:text-sm uppercase mb-1">Question {result.question_id}</div>
-                        <div className="text-xs font-bold text-black/80 truncate">
-                          <MathText>{question.question_text}</MathText>
-                        </div>
-                        <div className="flex items-center gap-1 sm:gap-2 mt-1 sm:mt-2">
-                          {result.is_correct ? (
-                            <CheckCircle2 size={14} className="text-green-800 sm:hidden" />
-                          ) : (
-                            <XCircle size={14} className="text-red-800 sm:hidden" />
-                          )}
-                          {result.is_correct ? (
-                            <CheckCircle2 size={16} className="text-green-800 hidden sm:block" />
-                          ) : (
-                            <XCircle size={16} className="text-red-800 hidden sm:block" />
-                          )}
-                          <span className="text-xs font-black">{result.marks_earned}/{result.marks_possible} marks</span>
-                        </div>
-                      </div>
+                      <p className="text-sm font-bold text-gray-700 truncate">
+                        <MathText>{question.question_text}</MathText>
+                      </p>
+                    </div>
+
+                    {/* Expand Icon */}
+                    <div className="shrink-0">
+                      {isExpanded ? <ChevronUp size={24} /> : <ChevronDown size={24} />}
                     </div>
                   </button>
-                );
-              })}
-            </div>
-          </div>
 
-          {/* Right Column - Question Details & Feedback */}
-          <div className="lg:col-span-5 flex flex-col gap-3 sm:gap-4 overflow-hidden">
-            {/* AI Feedback */}
-            <Card className="bg-gradient-to-r from-blue-400 to-purple-400 border-2 sm:border-4 border-black neo-shadow-lg p-3 sm:p-4 shrink-0">
-              <div className="flex items-start gap-2 sm:gap-3">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 bg-yellow-300 border-2 sm:border-4 border-black flex items-center justify-center rounded-full shrink-0">
-                  <Zap className="text-black" size={16} />
-                </div>
-                <div className="text-black flex-1">
-                  <h3 className="font-black uppercase mb-1 sm:mb-2 text-sm sm:text-base">AI Feedback</h3>
-                  <p className="font-bold text-xs sm:text-sm leading-tight">{quizResult.overall_feedback}</p>
-                </div>
-              </div>
-            </Card>
-
-            {/* Strengths & Improvements */}
-            <div className="grid grid-cols-2 gap-2 sm:gap-4 shrink-0">
-              {quizResult.areas_of_strength.length > 0 && (
-                <Card className="bg-green-400 border-2 sm:border-4 border-black neo-shadow-lg p-2 sm:p-4">
-                  <div className="flex items-center gap-1 sm:gap-2 mb-1 sm:mb-2">
-                    <TrendingUp className="text-black" size={16} />
-                    <h3 className="font-black uppercase text-xs sm:text-sm">Strengths</h3>
-                  </div>
-                  <ul className="space-y-1">
-                    {quizResult.areas_of_strength.slice(0, 3).map((area, idx) => (
-                      <li key={idx} className="flex items-start gap-1 font-bold text-black text-xs">
-                        <CheckCircle2 className="shrink-0 mt-0.5" size={12} />
-                        <span className="line-clamp-2">{area}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              )}
-
-              {quizResult.areas_to_improve.length > 0 && (
-                <Card className="bg-orange-400 border-2 sm:border-4 border-black neo-shadow-lg p-2 sm:p-4">
-                  <div className="flex items-center gap-1 sm:gap-2 mb-1 sm:mb-2">
-                    <TrendingDown className="text-black" size={16} />
-                    <h3 className="font-black uppercase text-xs sm:text-sm">Improve</h3>
-                  </div>
-                  <ul className="space-y-1">
-                    {quizResult.areas_to_improve.slice(0, 3).map((area, idx) => (
-                      <li key={idx} className="flex items-start gap-1 font-bold text-black text-xs">
-                        <XCircle className="shrink-0 mt-0.5" size={12} />
-                        <span className="line-clamp-2">{area}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              )}
-            </div>
-
-            {/* Question Detail Panel */}
-            <Card className="flex-1 bg-white border-2 sm:border-4 border-black neo-shadow-lg overflow-hidden flex flex-col">
-              {selectedQuestionData ? (
-                <>
-                  <div className="p-2 sm:p-4 border-b-2 sm:border-b-4 border-black bg-yellow-300 shrink-0">
-                    <h3 className="font-black uppercase text-sm sm:text-base">Question {selectedQuestion} Details</h3>
-                  </div>
-                  <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 sm:space-y-4">
-                    {/* Question */}
-                    <div>
-                      <h4 className="font-black text-xs uppercase text-gray-600 mb-1">Question:</h4>
-                      <div className="font-bold text-xs sm:text-sm bg-gray-50 border-2 border-black p-2 sm:p-3">
-                        <MathText>{selectedQuestionData.question?.question_text}</MathText>
-                      </div>
-                    </div>
-
-                    {/* Your Answer */}
-                    <div>
-                      <h4 className="font-black text-xs uppercase text-gray-600 mb-1">Your Answer:</h4>
-                      <div className={`p-2 sm:p-3 border-2 sm:border-4 border-black font-bold text-xs sm:text-sm ${
-                        selectedQuestionData.result?.is_correct ? 'bg-green-200' : 'bg-red-200'
+                  {/* Accordion Content */}
+                  {isExpanded && (
+                    <div className={`p-4 space-y-4 border-t-2 border-black ${result.is_correct ? 'bg-green-50' : 'bg-red-50'
                       }`}>
-                        <MathText>{selectedQuestionData.result?.user_answer || "(No answer)"}</MathText>
-                      </div>
-                    </div>
-
-                    {/* Correct Answer */}
-                    {!selectedQuestionData.result?.is_correct && (
+                      {/* Question Text */}
                       <div>
-                        <h4 className="font-black text-xs uppercase text-gray-600 mb-1">Correct Answer:</h4>
-                        <div className="p-2 sm:p-3 border-2 sm:border-4 border-black bg-green-200 font-bold text-xs sm:text-sm">
-                          <MathText>{selectedQuestionData.result?.correct_answer}</MathText>
+                        <h4 className="font-black text-xs uppercase text-gray-600 mb-2">Question:</h4>
+                        <div className="font-bold text-sm sm:text-base bg-white border-2 border-black p-3">
+                          <MathText>{question.question_text}</MathText>
                         </div>
                       </div>
-                    )}
 
-                    {/* AI Feedback */}
-                    <div>
-                      <h4 className="font-black text-xs uppercase text-gray-600 mb-1">Feedback:</h4>
-                      <div className="p-2 sm:p-3 border-2 sm:border-4 border-black bg-blue-100 font-bold text-xs sm:text-sm">
-                        {selectedQuestionData.result?.ai_feedback}
-                      </div>
-                    </div>
+                      {/* Options for MCQ */}
+                      {question.question_type === 'multiple_choice' && question.options && (
+                        <div>
+                          <h4 className="font-black text-xs uppercase text-gray-600 mb-2">Options:</h4>
+                          <div className="space-y-2">
+                            {question.options.map((opt) => {
+                              const isUserChoice = opt.option_id === result.user_answer;
+                              const isCorrectAnswer = opt.option_id === result.correct_answer;
+                              let optBg = 'bg-white';
+                              if (isCorrectAnswer) optBg = 'bg-green-200';
+                              else if (isUserChoice && !result.is_correct) optBg = 'bg-red-200';
 
-                    {/* Solution Steps */}
-                    {selectedQuestionData.result?.solution_steps.length > 0 && (
+                              return (
+                                <div
+                                  key={opt.option_id}
+                                  className={`p-3 border-2 border-black ${optBg} flex items-start gap-2`}
+                                >
+                                  <span className="font-black shrink-0">{opt.option_id}.</span>
+                                  <span className="font-bold text-sm"><MathText>{opt.option_text}</MathText></span>
+                                  {isUserChoice && (
+                                    <span className="ml-auto text-xs font-black uppercase bg-black text-white px-2 py-0.5">
+                                      Your Answer
+                                    </span>
+                                  )}
+                                  {isCorrectAnswer && (
+                                    <span className="ml-auto text-xs font-black uppercase bg-green-600 text-white px-2 py-0.5">
+                                      Correct
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Open-ended Answer Display */}
+                      {question.question_type === 'open_ended' && (
+                        <>
+                          <div>
+                            <h4 className="font-black text-xs uppercase text-gray-600 mb-2">Your Answer:</h4>
+                            <div className={`p-3 border-2 border-black font-bold text-sm ${result.is_correct ? 'bg-green-200' : 'bg-red-200'
+                              }`}>
+                              <MathText>{result.user_answer || "(No answer provided)"}</MathText>
+                            </div>
+                          </div>
+                          {!result.is_correct && (
+                            <div>
+                              <h4 className="font-black text-xs uppercase text-gray-600 mb-2">Correct Answer:</h4>
+                              <div className="p-3 border-2 border-black bg-green-200 font-bold text-sm">
+                                <MathText>{result.correct_answer}</MathText>
+                              </div>
+                            </div>
+                          )}
+                        </>
+                      )}
+
+                      {/* AI Feedback */}
                       <div>
-                        <h4 className="font-black text-xs uppercase text-gray-600 mb-1">Solution:</h4>
-                        <ol className="space-y-1 sm:space-y-2 bg-purple-50 border-2 sm:border-4 border-black p-2 sm:p-3">
-                          {selectedQuestionData.result.solution_steps.map((step, idx) => (
-                            <li key={idx} className="flex gap-1 sm:gap-2 text-xs sm:text-sm">
-                              <span className="font-black text-purple-600">{idx + 1}.</span>
-                              <span className="font-bold"><MathText>{step}</MathText></span>
-                            </li>
-                          ))}
-                        </ol>
+                        <h4 className="font-black text-xs uppercase text-gray-600 mb-2">Feedback:</h4>
+                        <div className="p-3 border-2 border-black bg-blue-100 font-bold text-sm">
+                          {result.ai_feedback}
+                        </div>
                       </div>
-                    )}
-                  </div>
-                </>
-              ) : (
-                <div className="flex-1 flex items-center justify-center p-4 sm:p-8 text-center">
-                  <div>
-                    <div className="text-4xl sm:text-6xl mb-2 sm:mb-4">👈</div>
-                    <p className="font-black uppercase text-gray-400 text-xs sm:text-base">Select a question to view details</p>
-                  </div>
+
+                      {/* Solution Steps */}
+                      {result.solution_steps && result.solution_steps.length > 0 && (
+                        <div>
+                          <h4 className="font-black text-xs uppercase text-gray-600 mb-2">Solution Steps:</h4>
+                          <ol className="space-y-2 bg-purple-100 border-2 border-black p-3">
+                            {result.solution_steps.map((step, idx) => (
+                              <li key={idx} className="flex gap-2 text-sm">
+                                <span className="font-black text-purple-700 shrink-0">{idx + 1}.</span>
+                                <span className="font-bold"><MathText>{step}</MathText></span>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
-              )}
-            </Card>
+              );
+            })}
           </div>
+        </Card>
+
+        {/* Action Buttons */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <Button
+            onClick={() => navigate("/dashboard")}
+            className="w-full touch-target bg-cyan-400 hover:bg-cyan-300 text-black border-4 border-black neo-shadow hover:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[3px] hover:translate-y-[3px] transition-all font-black uppercase py-6 text-base sm:text-lg"
+          >
+            <Home className="mr-2" size={24} />
+            Back to Dashboard
+          </Button>
+          <Button
+            onClick={() => navigate("/generate-quiz")}
+            className="w-full touch-target bg-yellow-400 hover:bg-yellow-300 text-black border-4 border-black neo-shadow hover:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[3px] hover:translate-y-[3px] transition-all font-black uppercase py-6 text-base sm:text-lg"
+          >
+            <RotateCcw className="mr-2" size={24} />
+            Take Another Quiz
+          </Button>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
