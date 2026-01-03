@@ -46,6 +46,11 @@ class Settings(BaseSettings):
     SUPABASE_URL: str = ""
     SUPABASE_KEY: str = ""
     
+    # Supabase S3 Storage settings
+    SUPABASE_S3_ENDPOINT: str = ""
+    SUPABASE_S3_BUCKET: str = ""
+    SUPABASE_S3_REGION: str = ""
+
     # Clerk authentication settings
     CLERK_PUBLISHABLE_KEY: str = ""
     CLERK_SECRET_KEY: str = ""
