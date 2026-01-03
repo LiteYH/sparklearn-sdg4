@@ -524,6 +524,10 @@ Topic: {topic}
 Evaluate if the student's answer is correct. Be flexible with formatting but strict with mathematical accuracy.
 Consider equivalent forms (e.g., "2x + C" is same as "C + 2x").
 
+Integration constant C is interchangeable with c.
+
+Ignore space and case differences.
+
 Respond in JSON format:
 {{
     "is_correct": true/false,
