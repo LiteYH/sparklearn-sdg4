@@ -1,3 +1,5 @@
+// TODO: Make sure lang selection in Dashboard persists here
+
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -22,11 +24,43 @@ export default function Lesson() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [pdfData, setPdfData] = useState<Blob | null>(null);
+  const [lessonTitle, setLessonTitle] = useState<string>("Loading...");
 
   // Get language from localStorage or default to 'en'
   const lang = localStorage.getItem("language") || "en";
   const apiBaseUrl = import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1";
   const pdfUrl = `${apiBaseUrl}/storage/files/${lang}_${id}.pdf`;
+
+  // Lessons data from Dashboard
+  const lessons: { [key: string]: Array<{ id: number; title: string }> } = {
+    en: [
+      { id: 1, title: "Integration" },
+      { id: 2, title: "Indefinite Integral" },
+      { id: 3, title: "Definite Integral" },
+      { id: 4, title: "Applications of Integration" },
+    ],
+    ms: [
+      { id: 1, title: "Pengamiran" },
+      { id: 2, title: "Kamiran Tak Tentu" },
+      { id: 3, title: "Kamiran Tentu" },
+      { id: 4, title: "Aplikasi Pengamiran" },
+    ],
+    zh: [
+      { id: 1, title: "Integration (积分)" },
+      { id: 2, title: "Indefinite Integral (不定积分)" },
+      { id: 3, title: "Definite Integral (定积分)" },
+      { id: 4, title: "Applications of Integration (积分的应用)" },
+    ],
+  };
+
+  // Get lesson title based on id and language
+  useEffect(() => {
+    if (id) {
+      const lessonList = lessons[lang] || lessons.en;
+      const lesson = lessonList.find(l => l.id === parseInt(id));
+      setLessonTitle(lesson?.title || "Lesson");
+    }
+  }, [id, lang]);
 
   const progress = numPages ? ((currentPage) / numPages) * 100 : 0;
 
@@ -131,7 +165,7 @@ export default function Lesson() {
               </Button>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between mb-1 sm:mb-2 gap-2">
-                  <h1 className="text-sm sm:text-base md:text-xl font-bold text-white truncate">Introduction to Mathematics</h1>
+                  <h1 className="text-sm sm:text-base md:text-xl font-bold text-white truncate">{lessonTitle}</h1>
                   <span className="text-xs sm:text-sm text-gray-400 flex-shrink-0">
                     {currentPage} / {numPages || "..."}
                   </span>

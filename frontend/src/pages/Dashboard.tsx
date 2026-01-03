@@ -130,7 +130,7 @@ export default function Dashboard() {
     },
     {
       id: 2,
-      title: "Indefinite Integral",
+      title: "Indefinite Integral (不定积分)",
       description: "Understand the concept of indefinite integrals",
       progress: 0,
       duration: "45 min",
@@ -138,7 +138,7 @@ export default function Dashboard() {
     },
     {
       id: 3,
-      title: "Definite Integral",
+      title: "Definite Integral (定积分)",
       description: "Master definite integrals and their applications",
       progress: 0,
       duration: "60 min",
@@ -146,7 +146,7 @@ export default function Dashboard() {
     },
     {
       id: 4,
-      title: "Applications of Integration",
+      title: "Applications of Integration (积分的应用)",
       description: "Explore real-world applications of integration",
       progress: 0,
       duration: "20 min",
