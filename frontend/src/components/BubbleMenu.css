@@ -147,10 +147,10 @@
   margin: 0;
   padding: 0 24px 80px 24px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 32px;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1600px;
   margin-left: auto;
   margin-right: auto;
   pointer-events: auto;
@@ -159,7 +159,7 @@
 
 @media (min-width: 768px) {
   .bubble-menu-items .pill-list {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 

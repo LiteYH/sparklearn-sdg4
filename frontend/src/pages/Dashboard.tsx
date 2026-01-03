@@ -45,56 +45,109 @@ export default function Dashboard() {
     return <DashboardError message={error?.message || "Failed to load dashboard data"} onRetry={refetch} />;
   }
 
-  // Lessons remain hardcoded for now (Phase 3 enhancement)
+  // Lessons in all 3 languages - concatenated (EN, MS, ZH)
   const lessons = [
+    // English lessons (1-4)
     {
       id: 1,
-      title: "Introduction to Mathematics",
-      description: "Learn the basics of algebra and number systems",
-      progress: 60,
-      duration: "45 min",
+      title: "Integration",
+      description: "Learn the basics of integration in calculus",
+      progress: 0,
+      duration: "30 min",
       difficulty: "beginner" as const,
       recommended: true,
     },
     {
       id: 2,
-      title: "English Grammar Basics",
-      description: "Master sentence structure and parts of speech",
-      progress: 30,
-      duration: "30 min",
-      difficulty: "beginner" as const,
+      title: "Indefinite Integral",
+      description: "Understand the concept of indefinite integrals",
+      progress: 0,
+      duration: "45 min",
+      difficulty: "intermediate" as const,
     },
     {
       id: 3,
-      title: "Science: The Water Cycle",
-      description: "Explore how water moves through the environment",
+      title: "Definite Integral",
+      description: "Master definite integrals and their applications",
       progress: 0,
-      duration: "40 min",
+      duration: "60 min",
       difficulty: "intermediate" as const,
     },
     {
       id: 4,
-      title: "Geometry Fundamentals",
-      description: "Understand shapes, angles, and spatial reasoning",
-      progress: 60,
-      duration: "50 min",
-      difficulty: "beginner" as const,
+      title: "Applications of Integration",
+      description: "Explore real-world applications of integration",
+      progress: 0,
+      duration: "20 min",
+      difficulty: "intermediate" as const,
     },
+    // Malay lessons (5-8)
     {
       id: 5,
-      title: "Introduction to Statistics",
-      description: "Learn data analysis, probability, and statistical concepts",
-      progress: 30,
-      duration: "55 min",
-      difficulty: "intermediate" as const,
+      title: "Pengamiran",
+      description: "Pelajari asas pengamiran dalam kalkulus",
+      progress: 0,
+      duration: "30 min",
+      difficulty: "beginner" as const,
+      recommended: true,
     },
     {
       id: 6,
-      title: "Calculus Basics",
-      description: "Master derivatives, integrals, and limits",
+      title: "Kamiran Tak Tentu",
+      description: "Fahami konsep kamiran tak tentu",
+      progress: 0,
+      duration: "45 min",
+      difficulty: "intermediate" as const,
+    },
+    {
+      id: 7,
+      title: "Kamiran Tentu",
+      description: "Kuasai kamiran tentu dan aplikasinya",
       progress: 0,
       duration: "60 min",
-      difficulty: "advanced" as const,
+      difficulty: "intermediate" as const,
+    },
+    {
+      id: 8,
+      title: "Aplikasi Pengamiran",
+      description: "Terokai aplikasi integrasi dalam dunia sebenar",
+      progress: 0,
+      duration: "20 min",
+      difficulty: "intermediate" as const,
+    },
+    // Chinese lessons (9-12)
+    {
+      id: 9,
+      title: "Integration (积分)",
+      description: "Learn the basics of integration in calculus",
+      progress: 0,
+      duration: "30 min",
+      difficulty: "beginner" as const,
+      recommended: true,
+    },
+    {
+      id: 10,
+      title: "Indefinite Integral (不定积分)",
+      description: "Understand the concept of indefinite integrals",
+      progress: 0,
+      duration: "45 min",
+      difficulty: "intermediate" as const,
+    },
+    {
+      id: 11,
+      title: "Definite Integral (定积分)",
+      description: "Master definite integrals and their applications",
+      progress: 0,
+      duration: "60 min",
+      difficulty: "intermediate" as const,
+    },
+    {
+      id: 12,
+      title: "Applications of Integration (积分的应用)",
+      description: "Explore real-world applications of integration",
+      progress: 0,
+      duration: "20 min",
+      difficulty: "intermediate" as const,
     },
   ];
 
@@ -269,8 +322,8 @@ export default function Dashboard() {
             
             {!showBubbleMenu ? (
               <>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-                  {lessons.slice(0, 3).map((lesson) => (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+                  {lessons.slice(0, 4).map((lesson) => (
                     <LessonCard
                       key={lesson.id}
                       {...lesson}
@@ -295,7 +348,7 @@ export default function Dashboard() {
             ) : (
               <>
                 {/* Bubble Menu Inline */}
-                <div className="relative w-full isolate" style={{ minHeight: '800px', zIndex: 1 }}>
+                <div className="relative w-full isolate" style={{ minHeight: '1440px', zIndex: 1 }}>
                   <BubbleMenu
                     menuAriaLabel="View courses menu"
                     menuBg="transparent"
