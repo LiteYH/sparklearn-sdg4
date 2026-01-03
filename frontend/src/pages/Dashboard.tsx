@@ -45,8 +45,9 @@ export default function Dashboard() {
     return <DashboardError message={error?.message || "Failed to load dashboard data"} onRetry={refetch} />;
   }
 
-  // Lessons in all 3 languages
+  // Lessons in all 3 languages - concatenated (EN, MS, ZH)
   const lessons = [
+    // English lessons (1-4)
     {
       id: 1,
       title: "Integration",
@@ -80,11 +81,9 @@ export default function Dashboard() {
       duration: "20 min",
       difficulty: "intermediate" as const,
     },
-  ];
-
-  const lessonsMS = [
+    // Malay lessons (5-8)
     {
-      id: 1,
+      id: 5,
       title: "Pengamiran",
       description: "Pelajari asas pengamiran dalam kalkulus",
       progress: 0,
@@ -93,7 +92,7 @@ export default function Dashboard() {
       recommended: true,
     },
     {
-      id: 2,
+      id: 6,
       title: "Kamiran Tak Tentu",
       description: "Fahami konsep kamiran tak tentu",
       progress: 0,
@@ -101,7 +100,7 @@ export default function Dashboard() {
       difficulty: "intermediate" as const,
     },
     {
-      id: 3,
+      id: 7,
       title: "Kamiran Tentu",
       description: "Kuasai kamiran tentu dan aplikasinya",
       progress: 0,
@@ -109,18 +108,16 @@ export default function Dashboard() {
       difficulty: "intermediate" as const,
     },
     {
-      id: 4,
+      id: 8,
       title: "Aplikasi Pengamiran",
       description: "Terokai aplikasi integrasi dalam dunia sebenar",
       progress: 0,
       duration: "20 min",
       difficulty: "intermediate" as const,
     },
-  ];
-
-  const lessonsZH = [
+    // Chinese lessons (9-12)
     {
-      id: 1,
+      id: 9,
       title: "Integration (积分)",
       description: "Learn the basics of integration in calculus",
       progress: 0,
@@ -129,7 +126,7 @@ export default function Dashboard() {
       recommended: true,
     },
     {
-      id: 2,
+      id: 10,
       title: "Indefinite Integral (不定积分)",
       description: "Understand the concept of indefinite integrals",
       progress: 0,
@@ -137,7 +134,7 @@ export default function Dashboard() {
       difficulty: "intermediate" as const,
     },
     {
-      id: 3,
+      id: 11,
       title: "Definite Integral (定积分)",
       description: "Master definite integrals and their applications",
       progress: 0,
@@ -145,7 +142,7 @@ export default function Dashboard() {
       difficulty: "intermediate" as const,
     },
     {
-      id: 4,
+      id: 12,
       title: "Applications of Integration (积分的应用)",
       description: "Explore real-world applications of integration",
       progress: 0,
@@ -325,8 +322,8 @@ export default function Dashboard() {
             
             {!showBubbleMenu ? (
               <>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-                  {lessons.slice(0, 3).map((lesson) => (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+                  {lessons.slice(0, 4).map((lesson) => (
                     <LessonCard
                       key={lesson.id}
                       {...lesson}
@@ -351,7 +348,7 @@ export default function Dashboard() {
             ) : (
               <>
                 {/* Bubble Menu Inline */}
-                <div className="relative w-full isolate" style={{ minHeight: '800px', zIndex: 1 }}>
+                <div className="relative w-full isolate" style={{ minHeight: '1440px', zIndex: 1 }}>
                   <BubbleMenu
                     menuAriaLabel="View courses menu"
                     menuBg="transparent"

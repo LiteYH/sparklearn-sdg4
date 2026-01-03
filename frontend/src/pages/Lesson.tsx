@@ -27,40 +27,51 @@ export default function Lesson() {
   const [lessonTitle, setLessonTitle] = useState<string>("Loading...");
 
   // Get language from localStorage or default to 'en'
-  const lang = localStorage.getItem("language") || "en";
   const apiBaseUrl = import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1";
-  const pdfUrl = `${apiBaseUrl}/storage/files/${lang}_${id}.pdf`;
+  const globalId = parseInt(id);
+  const lang = (globalId >= 1 && globalId <= 4) ? "en" :
+      (globalId >= 5 && globalId <= 8) ? "ms" :
+          (globalId >= 9 && globalId <= 12) ? "zh" : "en";
 
-  // Lessons data from Dashboard
-  const lessons: { [key: string]: Array<{ id: number; title: string }> } = {
-    en: [
-      { id: 1, title: "Integration" },
-      { id: 2, title: "Indefinite Integral" },
-      { id: 3, title: "Definite Integral" },
-      { id: 4, title: "Applications of Integration" },
-    ],
-    ms: [
-      { id: 1, title: "Pengamiran" },
-      { id: 2, title: "Kamiran Tak Tentu" },
-      { id: 3, title: "Kamiran Tentu" },
-      { id: 4, title: "Aplikasi Pengamiran" },
-    ],
-    zh: [
-      { id: 1, title: "Integration (积分)" },
-      { id: 2, title: "Indefinite Integral (不定积分)" },
-      { id: 3, title: "Definite Integral (定积分)" },
-      { id: 4, title: "Applications of Integration (积分的应用)" },
-    ],
+  // Calculate the local lesson number (1-4) based on global ID and language
+  const getLocalLessonNumber = () => {
+    if (!id) return 1;
+    if (globalId >= 1 && globalId <= 4) return globalId;
+    if (globalId >= 5 && globalId <= 8) return globalId - 4;
+    if (globalId >= 9 && globalId <= 12) return globalId - 8;
+    return 1;
   };
 
-  // Get lesson title based on id and language
+  const localLessonNum = getLocalLessonNumber();
+  const pdfUrl = `${apiBaseUrl}/storage/files/${lang}_${localLessonNum}.pdf`;
+
+  // Lessons data - unified 12-lesson structure (EN, MS, ZH)
+  const allLessons = [
+    // English lessons (1-4)
+    { id: 1, title: "Integration", lang: "en" },
+    { id: 2, title: "Indefinite Integral", lang: "en" },
+    { id: 3, title: "Definite Integral", lang: "en" },
+    { id: 4, title: "Applications of Integration", lang: "en" },
+    // Malay lessons (5-8)
+    { id: 5, title: "Pengamiran", lang: "ms" },
+    { id: 6, title: "Kamiran Tak Tentu", lang: "ms" },
+    { id: 7, title: "Kamiran Tentu", lang: "ms" },
+    { id: 8, title: "Aplikasi Pengamiran", lang: "ms" },
+    // Chinese lessons (9-12)
+    { id: 9, title: "Integration (积分)", lang: "zh" },
+    { id: 10, title: "Indefinite Integral (不定积分)", lang: "zh" },
+    { id: 11, title: "Definite Integral (定积分)", lang: "zh" },
+    { id: 12, title: "Applications of Integration (积分的应用)", lang: "zh" },
+  ];
+
+  // Get lesson title based on lesson id
   useEffect(() => {
     if (id) {
-      const lessonList = lessons[lang] || lessons.en;
-      const lesson = lessonList.find(l => l.id === parseInt(id));
+      const lesson = allLessons.find(l => l.id === parseInt(id));
       setLessonTitle(lesson?.title || "Lesson");
     }
-  }, [id, lang]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   const progress = numPages ? ((currentPage) / numPages) * 100 : 0;
 
